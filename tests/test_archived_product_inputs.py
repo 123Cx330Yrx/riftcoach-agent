@@ -106,10 +106,24 @@ def test_existing_secret_source_never_reads_riot_or_process_environment(tmp_path
     assert not reads and source.read_names == ['llm-api']
 
 
-def test_worker_executor_compiles_complete_first_request_without_transport(archived, tmp_path):
+@pytest.mark.parametrize('profile', ['sol-dual-product-chat-v1', 'sol-dual-product-wording-v2'])
+def test_worker_executor_compiles_complete_first_request_without_transport(archived, tmp_path, monkeypatch, profile):
+    from app.product import player_wording_worker, sol_chat_contract
+    from app.product.player_wording_contract import WORDING
+    contract = player_wording_worker if profile == player_wording_worker.WORKER_PROFILE else sol_chat_contract
+    requests = []
+    serialize = contract.request_bytes
+    def capture_request(request):
+        requests.append(request)
+        return serialize(request)
+    monkeypatch.setattr(contract, 'request_bytes', capture_request)
     inputs = ArchivedProductInputs(archived[0], **archived[1])
     source = ExistingProductSecrets(flash_reader=lambda: 'OFFLINE_FLASH', reviewer_reader=lambda: 'OFFLINE_SOL')
-    result = preflight(inputs, root=tmp_path/'preflight', secret_source=source)
+    result = preflight(inputs, root=tmp_path/'preflight', secret_source=source, execution_profile=profile)
+    assert result['execution_profile'] == profile
+    assert result['product_version'] == contract.CONTRACT.version
+    assert requests
+    assert any(WORDING in (m.content or '') for m in requests[-1].messages) == (contract is player_wording_worker)
     assert result['stop_reason'] == 'session_model_boundary'
     assert result['effects'] == dict(model_requests=0, new_source_requests=0, persisted_sql_tasks=0)
     assert result['first_request']['max_output_tokens'] == 16384
@@ -118,3 +132,11 @@ def test_worker_executor_compiles_complete_first_request_without_transport(archi
     assert result['limits']['sql_lifecycle_verified'] is False
     assert not list((tmp_path/'preflight').rglob('attempt-*.json'))
     assert not list((tmp_path/'preflight').rglob('call-*.json'))
+
+
+def test_archived_composition_rejects_other_profiles_before_credentials():
+    from types import SimpleNamespace
+    from scripts.archived_product_inputs import compose_archived_executor
+    with pytest.raises(ValueError, match='archived_product_chat_profile_required'):
+        compose_archived_executor(SimpleNamespace(execution_profile='sol-dual-product-v1'),
+            repository=None, inputs=None, knowledge=None)

@@ -27,8 +27,14 @@ class _VolatilePreflightPins:
         self.accounting = accounting
 
 
-def preflight(inputs, *, root, secret_source):
-    from app.product import sol_chat_contract as contract
+def preflight(inputs, *, root, secret_source, execution_profile=None):
+    from app.product import player_wording_worker, sol_chat_contract
+    from app.product.generation_binding import capture
+    profiles = {module.WORKER_PROFILE: module for module in (sol_chat_contract, player_wording_worker)}
+    profile = sol_chat_contract.WORKER_PROFILE if execution_profile is None else execution_profile
+    if profile not in profiles:
+        raise ValueError('archived_product_chat_profile_required')
+    contract = profiles[profile]
     from app.evaluation.glm53_bounded_revision_budget_reachability import estimate_runtime_request_input_ceiling
     from app.memory.context_models import MemoryContextSnapshot
     from app.memory.models import RelationshipRole
@@ -79,6 +85,7 @@ def preflight(inputs, *, root, secret_source):
         request_fingerprint=compute_conversation_review_task_fingerprint(owner_id=owner,
             binding=binding, request_payload=payload, publication_mode=mode),
         publication_mode=mode, conversation_binding=binding,
+        generation_binding=capture(profile) if profile == player_wording_worker.WORKER_PROFILE else None,
         execution_target=ConversationReviewExecutionTarget.model_validate_json(json.dumps(
             {k: args[k] for k in ('puuid', 'routing_region', 'game_name', 'tag_line')})),
         status=TaskStatus.RUNNING, worker_id='zero-send-preview', created_at=now, updated_at=now,
@@ -118,7 +125,7 @@ def preflight(inputs, *, root, secret_source):
             or set(secret_source.read_names) != {'llm-api', 'sol-review-api'}):
         raise ValueError('preflight_did_not_reach_expected_boundary')
     return dict(status='worker_executor_preflight_passed_no_sql',
-        contract=contract.VERSION, product_version=contract.CONTRACT.version,
+        contract=contract.VERSION, product_version=contract.CONTRACT.version, execution_profile=profile,
         source_reads=inputs.reads, secret_names=secret_source.read_names,
         first_request=measured[0], stop_reason=result.reason, accounting=pins.accounting,
         effects=dict(model_requests=0, new_source_requests=0, persisted_sql_tasks=0),
@@ -131,13 +138,17 @@ def main():
     parser.add_argument('--pins', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--flash-env-file', type=Path, required=True)
+    from app.product import player_wording_worker, sol_chat_contract
+    parser.add_argument('--execution-profile', choices=(sol_chat_contract.WORKER_PROFILE,
+        player_wording_worker.WORKER_PROFILE), default=sol_chat_contract.WORKER_PROFILE)
     args = parser.parse_args()
     pins = json.loads(args.pins.read_bytes())
     inputs = ArchivedProductInputs(pins['root'], **pins['sha256'])
     from scripts.windows_reviewer_credentials import read_key
     secrets = ExistingProductSecrets(flash_reader=lambda: read_existing_flash_key(args.flash_env_file),
         reviewer_reader=read_key)
-    result = preflight(inputs, root=args.output, secret_source=secrets)
+    result = preflight(inputs, root=args.output, secret_source=secrets,
+        execution_profile=args.execution_profile)
     (args.output/'preflight.json').write_text(json.dumps(result, ensure_ascii=True, indent=2)+'\n', encoding='utf-8')
     print(json.dumps(result, ensure_ascii=True))
 

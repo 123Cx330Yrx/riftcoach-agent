@@ -1,6 +1,6 @@
 # ADR 0122：任务创建时固定生成版本
 
-Status: Implemented for explicit opt-in; SQL/CI verification and live wording acceptance are separate gates.
+Status: Implemented for explicit opt-in; exact-commit SQL/CI verified on 2026-12-02; live wording acceptance remains unverified.
 
 ## 问题与选择
 
@@ -26,4 +26,4 @@ Worker 在读来源和发模型请求之前核对绑定，并在 `PostgresTaskCo
 
 完整封存五场输入经正式 Worker 编译，与离线候选完全一致：32948 / 42388 / 46754。第三轮沿用历史前缀的预算总额 401892/401920，余 28；不推导新任务实际用量，不提高上限或删来源。原 Chat 四审字节摘要一致。真实新模型请求、真实 Key 读取、新对局来源和封存任务写入均为 0。
 
-本机 Docker 本次正常启动后仍未响应引擎 API，SQL 执行不得以 collection 或旧 CI 代替。最终执行结果以本包结果记录及同提交 CI 为准。P3_not_accepted、Stage8E、默认准入及自然度待验状态保持。
+11-23 本机 Docker 引擎 API 未响应，未执行本地 SQL。12-02 已核5830a3f0的CI45170077053全部12项成功；四份SQL执行产物经仓库verifier核352项完整执行、零skip，新增11例全部执行，迁移成功。12-02另发现并补齐封存来源适配器的profile allowlist，该小补丁的CI单独跟踪，不能借用5830a3f0的绿灯。P3_not_accepted、Stage8E、默认准入及自然度待验状态保持。

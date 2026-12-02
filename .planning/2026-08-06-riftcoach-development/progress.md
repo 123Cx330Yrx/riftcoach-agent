@@ -1,4 +1,16 @@
+## 2026-12-02 CI终局与新口吻验收准备
+
+本次适配器及版本绑定16项定向测试、完整封存材料零发送预检、governance与diff检查通过；无关probe SHA未变。
+
+2026-12-02：5830a3f00048b38b8e3382ad2d32f41f6d4eb4d3 的 CI45170077053 已核全部12项 completed/success；四个SQL分片经仓库verify核352项完整执行、零跳过，含新增11例，迁移成功。回执、分片ZIP及核对结果保存在Control；旧初查回执保留，riftcoach-ci monitor经应用确认不存在。版本绑定包工程验证已收口，实际新模型自然度仍未验收。
+
+2026-12-02 当前包：准备一份新口吻观摩报告验收时，发现封存来源适配器只接受旧Chat profile。已将allowlist扩到旧Chat及显式wording两个profile，预检可选择版本并携带私有绑定；默认和旧任务不变。完整封存材料通过新profile真实executor零发送边界：首请求32948输入上界/30793字节，含四审预留370868，真实凭据/模型/新取源/SQL任务0。该预检为易失continuation与空Memory，不冒充SQL/API实测；本次局部适配器补丁仍需自身提交CI。具体验收任务、历史第三轮仅余28的限制、人评和失败分支见 docs/plans/2026-12-02-player-wording-acceptance.md。
+
+下一行动：核验本次封存来源适配器补丁同提交CI；通过后按已准备的单项1.7.11观摩任务申请新付费执行范围。此前单项授权已终局，不重开旧任务。P3_not_accepted、Stage8E和默认准入保持。
+
 ## 2026-11-23 创建绑定与显式口吻Worker
+
+2026-11-23 已推送本包 HEAD 5830a3f00048b38b8e3382ad2d32f41f6d4eb4d3。唯一当前 CI 45170077053 已核同 HEAD，初查 in_progress，10个任务启动、两个聚合尚未生成；未宣称12绿或SQL通过。Control/ci-handoff.json、ci-first-45170077053.json 与 ci-latest.json 已保存。下一步仅核此目标终局，失败按具体日志修复；不轮询旧CI、不新发模型或迁移真实任务库。
 
 2026-11-23：新任务创建绑定 generation profile 与组件快照的实质包已实现，显式 Worker sol-dual-product-wording-v2 / 1.7.11 使用新生成口吻，旧 Chat 四审保持。普通及 conversation API 由服务端显式选择，默认不变；同幂等键返回原绑定，Worker 在源/模型 IO 前及行锁内复核，旧 NULL 任务不交给新 Worker。实际 Runtime pass/repair 续接通过，完整封存输入与离线候选一致，历史第三轮仍余28；真实模型/Key/新取源/封存任务写入0。13 Runtime/2当前清单及web前置11项通过；SQL新增11例已收集，尚未执行，本机Docker正常启动后引擎API仍超时。当前等待同提交CI核验SQL和迁移；不能宣称本包工程验收或P3完成。见 ADR0122 与 product_generation_binding_20261123.json。
 

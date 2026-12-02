@@ -95,9 +95,10 @@ def read_existing_flash_key(path):
 
 def compose_archived_executor(settings, *, repository, inputs, knowledge,
                               memory_repository=None):
-    from app.product import sol_chat_contract
+    from app.product import player_wording_worker, sol_chat_contract
     from app.workers.composition import compose_continuation_executor
-    if settings.execution_profile != sol_chat_contract.WORKER_PROFILE:
+    if settings.execution_profile not in (
+            sol_chat_contract.WORKER_PROFILE, player_wording_worker.WORKER_PROFILE):
         raise ValueError('archived_product_chat_profile_required')
 
     class NoLegacy:

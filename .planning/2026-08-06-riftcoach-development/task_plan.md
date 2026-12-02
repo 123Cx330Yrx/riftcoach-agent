@@ -13,7 +13,11 @@ ShowMaker观摩任务不是整个产品；自然Coach、本人Training、四块�
 
 ## Active Work Package
 
-2026-11-23：新任务创建绑定 generation profile 与组件快照的实质包已实现，显式 Worker sol-dual-product-wording-v2 / 1.7.11 使用新生成口吻，旧 Chat 四审保持。普通及 conversation API 由服务端显式选择，默认不变；同幂等键返回原绑定，Worker 在源/模型 IO 前及行锁内复核，旧 NULL 任务不交给新 Worker。实际 Runtime pass/repair 续接通过，完整封存输入与离线候选一致，历史第三轮仍余28；真实模型/Key/新取源/封存任务写入0。13 Runtime/2当前清单及web前置11项通过；SQL新增11例已收集，尚未执行，本机Docker正常启动后引擎API仍超时。当前等待同提交CI核验SQL和迁移；不能宣称本包工程验收或P3完成。见 ADR0122 与 product_generation_binding_20261123.json。
+2026-12-02：5830a3f00048b38b8e3382ad2d32f41f6d4eb4d3 的 CI45170077053 已核全部12项 completed/success；四个SQL分片经仓库verify核352项完整执行、零跳过，含新增11例，迁移成功。回执、分片ZIP及核对结果保存在Control；旧初查回执保留，riftcoach-ci monitor经应用确认不存在。版本绑定包工程验证已收口，实际新模型自然度仍未验收。
+
+2026-12-02 当前包：准备一份新口吻观摩报告验收时，发现封存来源适配器只接受旧Chat profile。已将allowlist扩到旧Chat及显式wording两个profile，预检可选择版本并携带私有绑定；默认和旧任务不变。完整封存材料通过新profile真实executor零发送边界：首请求32948输入上界/30793字节，含四审预留370868，真实凭据/模型/新取源/SQL任务0。该预检为易失continuation与空Memory，不冒充SQL/API实测；本次局部适配器补丁仍需自身提交CI。具体验收任务、历史第三轮仅余28的限制、人评和失败分支见 docs/plans/2026-12-02-player-wording-acceptance.md。
+
+2026-11-23：新任务创建绑定 generation profile 与组件快照的实质包已实现，显式 Worker sol-dual-product-wording-v2 / 1.7.11 使用新生成口吻，旧 Chat 四审保持。普通及 conversation API 由服务端显式选择，默认不变；同幂等键返回原绑定，Worker 在源/模型 IO 前及行锁内复核，旧 NULL 任务不交给新 Worker。实际 Runtime pass/repair 续接通过，完整封存输入与离线候选一致，历史第三轮仍余28；真实模型/Key/新取源/封存任务写入0。13 Runtime/2当前清单及web前置11项通过；当时SQL新增11例仅收集、本机Docker API超时；12-02已由同提交CI完成SQL和迁移核验。本机历史状态不影响已核远端结果，P3仍未完成。见 ADR0122 与 product_generation_binding_20261123.json。
 
 2026-11-23 终局核验：提交 51f99c430a85fc1583c07084af74470299a160c6 的 CI 44453190031 全部 12 项 completed/success（含 web-checks、四个 PostgreSQL 分片及迁移、四个 pytest 分片及聚合、packaging-smoke）。回执保存在 Control/ci-terminal-44453190031.json。此结果覆盖独立离线生成版本，尚未启用 Worker 或验证新模型自然度；下一行动保持。
 
@@ -27,7 +31,7 @@ ShowMaker观摩任务不是整个产品；自然Coach、本人Training、四块�
 
 11-19 已接入独立离线生成版本 product-generation-player-wording-v2。实际 ProductContextBuilder 与 AgentRunCompiler 重新渲染同一份五场材料，三轮含真实后缀的完整输入上界为 32948 / 42388 / 46754；第三轮沿用历史用量与输出上限，整任务预留 401892/401920。Chat 四审完整请求与封存回执逐字节一致；Responses 同四个上下文仅作离线构造。新版本的组件清单绑定父版本、程序、生成策略与实现；12 个旧运行配置与 2 个既有清单均通过。结果见 `data/evaluation/results/product_player_wording_compile_20261119.json`。
 
-下一行动：核验本包同提交 CI 的全部12项，重点检查新增SQL创建绑定、Worker续接和0016迁移；真实口吻验收仍须独立授权与具体输入，不重开封存任务。
+下一行动：核验本次封存来源适配器补丁同提交CI；通过后按已准备的单项1.7.11观摩任务申请新付费执行范围。此前单项授权已终局，不重开旧任务。P3_not_accepted、Stage8E和默认准入保持。
 
 以下为历史记录（截至 11-16 的准备与等待状态）。
 
@@ -41,13 +45,7 @@ ShowMaker观摩任务不是整个产品；自然Coach、本人Training、四块�
 
 ## Next Step
 
-11-19 已核：d5f64827 的 CI 44225246231 全部 12 项通过。隔离库观摩关系有效、报告已发布，但同用户同关系的成功绑定为 0；独立 PostgreSQL 对照验证了成功绑定与最近报告的对应关系。封存身份不进入普通档案列表，继续遵守现有可见性合同。
-
-11-19 离线结果：ec1caa1d 的 CI 44442993175 全部 12 项成功。逐份复原本次观摩任务的三个完整生成请求，基线序列化 SHA 与回执一致。只替换生成提示中关于玩家表达的一段，候选输入上界为 32948 / 42388 / 46754，均比原请求少 28。沿用第三轮历史前缀、已知用量 18467、输出上限 15135 和四审预留 321536，共 401892/401920。不保证新任务用量或口吻。Control/generation-wording-preview-20261119.json 保存测量与候选原文。生产与旧稿未改，新模型请求 0。
-
-11-19 已接入独立离线生成版本 product-generation-player-wording-v2。实际 ProductContextBuilder 与 AgentRunCompiler 重新渲染同一份五场材料，三轮含真实后缀的完整输入上界为 32948 / 42388 / 46754；第三轮沿用历史用量与输出上限，整任务预留 401892/401920。Chat 四审完整请求与封存回执逐字节一致；Responses 同四个上下文仅作离线构造。新版本的组件清单绑定父版本、程序、生成策略与实现；12 个旧运行配置与 2 个既有清单均通过。结果见 `data/evaluation/results/product_player_wording_compile_20261119.json`。
-
-下一行动：核验本包同提交 CI 的全部12项，重点检查新增SQL创建绑定、Worker续接和0016迁移；真实口吻验收仍须独立授权与具体输入，不重开封存任务。
+下一行动：核验本次封存来源适配器补丁同提交CI；通过后按已准备的单项1.7.11观摩任务申请新付费执行范围。此前单项授权已终局，不重开旧任务。P3_not_accepted、Stage8E和默认准入保持。
 
 以下为历史记录。
 

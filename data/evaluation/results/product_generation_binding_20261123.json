@@ -103,11 +103,40 @@
     "runtime_profiles": 13,
     "inventories": 2,
     "postgres_new_cases_collected": 11,
-    "postgres_local_execution": "not verified; Docker init API unavailable",
-    "same_commit_ci": "pending",
+    "postgres_local_execution": "2026-11-23: not executed locally; Docker init API unavailable then. Current local engine not rechecked; remote SQL execution verified 2026-12-02.",
+    "same_commit_ci": "45170077053: completed/success, exact HEAD, all 12 jobs; verified 2026-12-02",
     "service_api_worker_and_migration_metadata": "48 passed, 11 SQL skipped; explicit empty test database URL",
     "original15_business_inventory": "unchanged against parent commit; only component/program fingerprints refreshed",
-    "archived_final_report_sha256": "0eb3aef62d8349368f715f28790a2ef4345aae44c1fb57f22cc1e89ad3795165"
+    "archived_final_report_sha256": "0eb3aef62d8349368f715f28790a2ef4345aae44c1fb57f22cc1e89ad3795165",
+    "postgres_ci_execution": {
+      "head": "5830a3f00048b38b8e3382ad2d32f41f6d4eb4d3",
+      "run_id": 45170077053,
+      "total_executed": 352,
+      "skipped": 0,
+      "new_case_count": 11,
+      "new_cases": [
+        "tests/test_generation_binding_postgres.py::test_creation_replay_and_private_pin",
+        "tests/test_generation_binding_postgres.py::test_downgrade_refuses_to_erase_creation_pin",
+        "tests/test_generation_binding_postgres.py::test_rejected_before_sources_or_model[changed-generation_binding_changed]",
+        "tests/test_generation_binding_postgres.py::test_rejected_before_sources_or_model[claim_race-generation_binding_changed]",
+        "tests/test_generation_binding_postgres.py::test_rejected_before_sources_or_model[missing-generation_binding_required]",
+        "tests/test_generation_binding_postgres.py::test_rejected_before_sources_or_model[profile-generation_profile_mismatch]",
+        "tests/test_generation_binding_postgres.py::test_wording_worker_resume_preserves_generation_and_review_contract[pass]",
+        "tests/test_generation_binding_postgres.py::test_wording_worker_resume_preserves_generation_and_review_contract[repair]",
+        "tests/test_sol_product_entry_postgres.py::test_composed_api_binds_evidence_and_observed_conversation[wording-False-observed]",
+        "tests/test_sol_product_entry_postgres.py::test_composed_api_binds_evidence_and_observed_conversation[wording-True-observed]",
+        "tests/test_sol_product_entry_postgres.py::test_composed_api_binds_evidence_and_observed_conversation[wording-True-self]"
+      ],
+      "repository_verifier": {
+        "head_sha": "5830a3f00048b38b8e3382ad2d32f41f6d4eb4d3",
+        "shard_count": 4,
+        "collected": 352,
+        "completed": 352,
+        "skipped": 0,
+        "subtest_reports": 0,
+        "exact_full_coverage": true
+      }
+    }
   },
   "boundaries": {
     "live_model_requests": 0,
@@ -117,5 +146,88 @@
     "production_default_changed": false,
     "P3": "not_accepted"
   },
-  "probe_sha256": "92927957d456eb38009b728c7f261e3a419077f392f7d03df391ab145a6946db"
+  "probe_sha256": "92927957d456eb38009b728c7f261e3a419077f392f7d03df391ab145a6946db",
+  "ci_terminal": {
+    "head": "5830a3f00048b38b8e3382ad2d32f41f6d4eb4d3",
+    "run_id": 45170077053,
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "web-checks",
+        "databaseId": 137677028314,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-tests (1)",
+        "databaseId": 137677028678,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "packaging-smoke",
+        "databaseId": 137677028694,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "pytest-shards (1)",
+        "databaseId": 137677028736,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "pytest-shards (0)",
+        "databaseId": 137677028740,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-tests (3)",
+        "databaseId": 137677028780,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-tests (2)",
+        "databaseId": 137677028793,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "pytest-shards (3)",
+        "databaseId": 137677028832,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "pytest-shards (2)",
+        "databaseId": 137677028930,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-tests (0)",
+        "databaseId": 137677029167,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-migrations",
+        "databaseId": 137679647714,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "pytest",
+        "databaseId": 137718558096,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "receipt_sha256": "68e33a6497f813c575f41cae95e4b0a74ad68f90f8568ffeb505ddaff29d8158",
+    "sql_receipt": "ci-evidence-45170077053/sql-verification.json",
+    "verified_date": "2026-12-02"
+  }
 }
