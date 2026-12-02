@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "work_package": "archived-source-wording-adapter-and-acceptance-preparation",
+  "base_head": "5830a3f00048b38b8e3382ad2d32f41f6d4eb4d3",
+  "base_ci": 45170077053,
+  "base_sql_completed": 352,
+  "defect": "compose_archived_executor rejected the explicit wording worker before IO",
+  "scope": "allow two explicit Chat profiles; preflight captures wording binding; default unchanged",
+  "preflight": {
+    "status": "worker_executor_preflight_passed_no_sql",
+    "contract": "natural-flash-sol-product-chat-v1",
+    "product_version": "1.7.11",
+    "execution_profile": "sol-dual-product-wording-v2",
+    "source_reads": 1,
+    "secret_names": [
+      "llm-api",
+      "sol-review-api"
+    ],
+    "first_request": {
+      "estimated_input_token_ceiling": 32948,
+      "serialized_bytes": 30793,
+      "sha256": "d1bbf59a71f74de212fc8ee4012aa5bb2a08def8f3132a6911b9112000d9107b",
+      "max_output_tokens": 16384,
+      "timeout_seconds": 300.0,
+      "first_plus_full_review_tail": 370868
+    },
+    "stop_reason": "session_model_boundary",
+    "accounting": {
+      "scope": "cumulative_session",
+      "requests_reserved": 0,
+      "requests_observed": 0,
+      "known_tokens": 0,
+      "unknown_token_reservation": 0,
+      "retries": 0,
+      "unresolved_intents": 0
+    },
+    "effects": {
+      "model_requests": 0,
+      "new_source_requests": 0,
+      "persisted_sql_tasks": 0
+    },
+    "limits": {
+      "sql_lifecycle_verified": false,
+      "live_execution_started": false,
+      "empty_memory_substitute": true,
+      "volatile_continuation_store": true
+    },
+    "credential_mode": "offline placeholders; no existing credentials read",
+    "scope": "executor only; volatile SQL pins and empty Memory; not real API/SQL lifecycle"
+  },
+  "source_pins": {
+    "root": "D:\\rc-language-20261116-budget-recovered\\runs\\review_132979adce0546e9a9ac2bcaf6386eee",
+    "sha256": {
+      "summary_sha256": "b117764e293b28eb116d5d158da19ba0894764a5a41f00a687a57a68be9223ef",
+      "bundle_sha256": "e64240536d45910b13d05f4cc9dde45dc455d710e7d436a421d57a16d2a944a8",
+      "manifest_sha256": "05b3145014f0188be1eaebce68b319f6e0bacc0f87eebb21c4b3b59ac4e05e8e",
+      "source_intent_sha256": "ba9709458dc6affc2ed57b34d8c8606a5b898df71e38f011a1fe4a5ba1f98429"
+    },
+    "files": {
+      "summary_sha256": "inputs/player_summary.json",
+      "bundle_sha256": "evidence_bundle.json",
+      "manifest_sha256": "evidence_publication_manifest.json",
+      "source_intent_sha256": ".continuation/session/operations/0001-intent.json"
+    }
+  },
+  "acceptance_plan": "docs/plans/2026-12-02-player-wording-acceptance.md",
+  "new_patch_ci": "pending for this patch; base CI does not cover new adapter change",
+  "boundaries": {
+    "new_paid_authorization": false,
+    "live_model_requests": 0,
+    "real_key_reads": 0,
+    "archived_task_writes": 0,
+    "new_game_sources": 0,
+    "P3": "not_accepted"
+  },
+  "verification": {
+    "targeted_tests": "16 passed: tests/test_archived_product_inputs.py tests/test_generation_binding.py",
+    "full_archived_executor_preflight": "passed, offline placeholder credentials and network forbidden",
+    "governance": "passed",
+    "diff_check": "passed",
+    "sql_scope": "No SQL behavior changed by adapter allowlist/preflight patch; base CI executed 352 SQL cases, new patch CI pending",
+    "unrelated_probe_sha256": "92927957d456eb38009b728c7f261e3a419077f392f7d03df391ab145a6946db"
+  }
+}
