@@ -1,380 +1,160 @@
+<div align="center">
+
 # RiftCoach Agent
 
-RiftCoach 是一个基于 Riot 公开赛后数据的英雄联盟复盘与训练助手。项目坚持“程序计算事实、知识库提供解释依据、模型负责组织表达、独立评测决定是否发布”的设计原则。
+**基于公开赛后数据的质量门控 Python 复盘 Agent 引擎**
 
-## 当前定位
+> **核心工程原则**：程序计算事实 · 知识库提供依据 · 模型组织表达 · 独立评测控制发布
 
-当前版本包含 RiftCoach 独立领域核心、质量门控 Harness、可靠 Tool Runtime、RAG v1、受限
-AgentRuntime、PostgreSQL 异步任务基座、玩家身份绑定，以及 owner-scoped Conversation/Message
-foundation、typed Memory、Training Plan/Progress、Memory-aware Context/terminal turns 和 owner lifecycle/
-export。阶段 6 Session/Memory V1 已由 `cbc7cbd` / Actions `32408101770` 完成最终 exact-SHA 公共闭环。
-Stage 7 标准 MCP 与动态 Meta V1 已由 `fac6fe0` / Actions `32484257736` 完成最终公共闭环：RiftCoach
-既能通过标准 MCP 调用受限 OP.GG lane-meta，也能被官方 MCP SDK 经 stdio 调用。项目没有直接合并
-EchoMind 或 AGI-Saber；正式 Auth/RSO、SSE/前端、Riot+OP.GG 精确版本融合与阶段 8 恢复/Multi-Agent
-仍未实现。
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white&style=flat-square)](pyproject.toml)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Async%20Control%20Plane-009688?logo=fastapi&logoColor=white&style=flat-square)](pyproject.toml)
+[![MCP](https://img.shields.io/badge/MCP-2025--06--18%20Interop-6366F1?style=flat-square)](docs/learning/7-5-mcp-interoperability-exit-review-walkthrough.md)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Migrations%20%26%20Locks-336791?logo=postgresql&logoColor=white&style=flat-square)](docs/learning/8c-reliable-runtime-core-walkthrough.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=flat-square)](LICENSE)
 
-如果你想理解这些能力怎样一步步搭建、对应哪些源码/测试、面试时怎样准确表述，请从
-[学习与工程证据索引](docs/learning/README.md) 开始。项目执行位置仍以
-[当前执行状态](docs/project_execution_state.md) 为唯一事实源。
+[系统架构](#-系统架构与数据流) · [四大核心能力](#-四大核心引擎能力已公共-ci-闭环) · [否决 Multi-Agent 实测](#-为什么用实验否决-multi-agentadr-0053) · [快速运行](#-快速开始与离线验证) · [工程边界](#-工程边界与诚实声明) · [完整学习索引](docs/learning/README.md)
 
-当前数据分工：
+</div>
 
-- Riot API：账号、对局详情与时间线事实；
-- MatchAnalyzer：补刀、经济、伤害、视野、参团率与死亡时间等确定性指标；
-- Data Dragon：英雄、装备、符文和召唤师技能的官方静态中文映射；
-- OP.GG MCP：受限 lane-meta 当前快照，固定 partial provenance，不覆盖 Riot 官方事实；
-- 本地 RAG v1：混合召回、来源过滤、引用证据、拒答和独立保留集门禁；
-- 智谱 GLM：依据事实与检索证据生成教练式中文报告；
-- 独立评测：检查数字忠实度、证据边界与过度推断，并支持受限修订和再评测。
+---
 
-领域输出使用版本化的 [Player Summary Schema v1.0](docs/summary_schema.md)。短局会保留明细但不计入聚合，Timeline 缺失会显式记录状态而不会被伪装成零事件。
+## 为什么做 RiftCoach？
 
-## 当前链路
+直接把原始对局 JSON 塞给大模型做复盘，通常会同时踩中三个工程坑：
 
-```text
-Riot ID
-→ 最近对局与时间线
-→ 确定性指标汇总
-→ Data Dragon 静态映射
-→ Markdown 统计报告
-→ 本地知识检索
-→ GLM 教练式草稿
-→ 独立事实评测
-→ 受限修订与再评测
-→ 通过后发布
+1. **数值与边界幻觉**：模型自己心算 KDA、补刀效率或死亡时间线极易算错，还会把缺失的 Timeline 静默当成 `0`；
+2. **多源版本污染**：外部动态版本 Meta（如 OP.GG）若直接 `dict.update()` 拼进官方赛后事实，缺失版本字段会被静默继承成比赛版本；
+3. **盲目上复杂架构**：很多项目在缺乏独立保留集（held-out）对照的前提下盲目堆重型向量库或 Multi-Agent，引入高 Token 开销与调试复杂度却没有净收益。
+
+RiftCoach 围绕 **确定性分层 + 可复现离线评测 + 严格证据门禁** 从零演进，所有核心引擎模块均具备可重复单测与 exact-SHA 公共 CI 闭环证据。
+
+---
+
+## 系统架构与数据流
+
+```mermaid
+flowchart LR
+    subgraph Sources["1. 多源事实与静态层"]
+        Riot["Riot 赛后对局 & Timeline"]
+        DD["Data Dragon 静态中文映射"]
+        OPGG["OP.GG MCP (Streamable HTTP · partial Meta)"]
+    end
+
+    subgraph Core["2. 确定性核心与证据层"]
+        MA["MatchAnalyzer 纯函数统计<br/>(Schema v1.0 · 短局&lt;300s不聚合)"]
+        RAG["本地父子块混合 RAG<br/>(BM25 + 可替换向量基线 + RRF + 拒答门)"]
+        Fusion["EvidenceBundle 纯函数融合<br/>(provenance / freshness / conflict / gap)"]
+    end
+
+    subgraph Harness["3. 受限生成与独立发布门禁"]
+        Coach["受限 Agent 生成草稿<br/>(仅组织表达 · [K1] 引用绑定)"]
+        Gate["ReviewHarness 显式状态机<br/>(数字/引用核验 · attempt_id 受限修订)"]
+        Pub["PUBLISHED 产物<br/>(不可覆盖 Artifact + Manifest SHA-256)"]
+        Deg["DEGRADED / REJECTED<br/>(超预算或失败降级回确定性报告)"]
+    end
+
+    Riot --> MA
+    DD --> MA
+    MA --> Fusion
+    OPGG --> Fusion
+    MA --> RAG
+    Fusion --> Coach
+    RAG --> Coach
+    Coach --> Gate
+    Gate -->|"通过发布门"| Pub
+    Gate -->|"预算耗尽/评测拒绝"| Deg
 ```
 
-## 项目边界
+---
 
-RiftCoach 只分析已经结束的公开赛后数据，不提供实时对局辅助，不读取客户端内存，不追踪隐藏敌方信息，也不自动操作游戏。
+## 四大核心引擎能力（已公共 CI 闭环）
 
-动态 Meta 已通过标准 MCP 接入受限 OP.GG lane-meta 当前快照，并以 partial provenance 与 Riot 玩家事实
-严格分层。精确 patch/source freshness、全部 OP.GG 工具，以及 Riot 官方版本/静态/patch 与 OP.GG 的
-多源 join 尚未实现。
+| 引擎能力 | 核心机制与关键取舍 | 源码 / ADR / 公共闭环证据 |
+| :--- | :--- | :--- |
+| **1. 确定性解耦与 `ReviewHarness` 发布门禁** | 纯函数计算 KDA、补刀、经济、视野与死亡时间线（短局 `<300s` 保留明细不污染均值，Timeline 缺失显式标 `unavailable`）；独立显式状态机 **ReviewHarness** 独占发布权，支持带 `attempt_id` 防覆盖的受限修订、超预算自动降级回确定性报告，并以不可覆盖 **Artifact + Manifest SHA-256** 存证。 | [match_analyzer.py](app/lol/match_analyzer.py) · [summary_schema.md](docs/summary_schema.md) · [Harness V1 原理](docs/harness_v1_usage.md) |
+| **2. 轻量父子块混合 RAG 与独立保留集** | 拒绝小规模知识库过早堆砌重型向量库（[ADR-0004](docs/adr/0004-lightweight-rag-before-heavy-infrastructure.md)）；基于 Markdown H2 父块与小子块实现 **BM25 + 可替换哈希向量基线 + RRF 融合**；`Evidence Policy` 过滤版本、位置与时效冲突并显式 `abstained=true` 拒答，Harness 分配 `[K1]` 拦截假引用；拆分阈值校准开发集与防污染 **独立保留集（held-out）** 接入 CI，无答案误召回率为 `0`。 | [RAG v1 基线](docs/rag_v1_baseline.md) · [4M 独立保留集门禁](docs/plans/2026-08-04-rag-4m-independent-gate.md) · [阶段 4 复盘](docs/learning/stage-4-rag-v1-implementation-review.md) |
+| **3. 双向标准 MCP 互操作与多源 `EvidenceBundle` 融合** | 实现 Streamable HTTP **MCP Client**（接入受限 OP.GG lane-meta 并固定 `partial` 血缘）与 Python stdio **MCP Server**（服务端注入 Actor 身份防伪造），经官方 TypeScript **MCP SDK 1.30.0** 跨进程实测定位并修复协议版本协商缺陷（支持 `2025-11-25` 协商至 `2025-06-18`）；用纯函数 **`EvidenceBundle`** 融合 Riot / Data Dragon / 官方 Patch / OP.GG，显式追踪新鲜度与冲突摘要，阻断缺失版本字段静默继承官方版本。 | [server.py](app/mcp/server.py) · [stdio.py](app/mcp/stdio.py) · [fusion.py](app/evidence/fusion.py) · [Stage 7 复盘](docs/learning/7-5-mcp-interoperability-exit-review-walkthrough.md) · [Stage 8D 复盘](docs/learning/8d-riot-opgg-evidence-fusion-core-walkthrough.md) · [ADR-0050](docs/adr/0050-adopt-pinned-official-mcp-client-over-stdio-for-interoperability.md) · [ADR-0055](docs/adr/0055-adopt-typed-evidence-bundle-fusion.md) |
+| **4. 独立保留集对照实验否决 Multi-Agent** | 围绕“是否值得引入多智能体”在固定夹具与预算下对比串行、普通受限并行与角色隔离 Multi-Agent；开发集曾达 `27.05%`，但独立保留集关键路径改善仅 **`18.95%`（低于 `20%` 门槛）**、Token 增至 `1.45x`、每例多 `2` 次调用且故障隔离率无额外增益（`1.0`），据此沉淀 ADR 否决 Multi-Agent，采用改善 **`22.88%`**（Token `1.05x`）的普通受限并行。 | [ADR-0053](docs/adr/0053-reject-role-isolated-multi-agent-and-prefer-bounded-parallel-evidence.md) · [不可覆盖 Holdout 结果 JSON](data/evaluation/results/stage8/role_isolated_multi_agent_holdout_v1.json) |
 
-## 本地开发
+---
 
-要求 Python 3.11 或更高版本。
+## 为什么用实验否决 Multi-Agent？（ADR-0053）
+
+在冻结的离线 Scripted/fixture 架构对照实验（同一上下文上限、零重试、严格门禁）中，独立保留集（holdout）实测对比如下：
+
+| 策略 | 匹配度 | 安全降级率 | 故障隔离率 | 关键路径耗时单元 | 相对串行改善 | Token 倍率 | 每例额外调用 | 最终裁决 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| 串行基线 (`Serial`) | `1.0` | `1.0` | `1.0` | `765` | `0%` | `1.00x` | `0` | 基线 |
+| **普通受限并行 (`Bounded parallel`)** | **`1.0`** | **`1.0`** | **`1.0`** | **`590`** | **`22.88%`** | **`1.05x`** | **`0`** | ✅ **采纳作为 8D 设计输入** |
+| 角色隔离 Multi-Agent | `1.0` | `1.0` | `1.0` | `620` | `18.95%` (< 20%) | `1.45x` | `+2` | ❌ **`reject_multi_agent`** |
+
+> [!NOTE]
+> 上表明确属于**冻结离线 Scripted/fixture 架构对照实验**（结果 SHA-256 已固化于 `data/evaluation/results/stage8/role_isolated_multi_agent_holdout_v1.json`），用于裁决架构复杂度与成本取舍，不冒充线上真实流量 p95 延迟或真实 API 账单。
+
+---
+
+## 工程边界与诚实声明
+
+> [!IMPORTANT]
+> 本项目坚持严格的**证据分级与诚实边界**，以下未完成或受限项在仓库内均显式记录、绝不夸大：
+> - **合规与数据边界**：仅分析已结束的公开赛后数据，不提供实时对局辅助、不读取客户端内存、不自动操作游戏。
+> - **RAG 基线口径**：默认 `HashingEmbeddingProvider` 为可替换的本地确定性基线，不等同于大模型语义向量；当前开发集（8 题）与独立保留集（7 题）为小样本防回归门禁，非大规模语义泛化证明。
+> - **外部 Meta 血缘**：OP.GG 接入固定为 `partial provenance`，仅支持当前快照建议，在缺少精确版本校验前阻断 `exact_patch_meta_comparison`。
+> - **产品化与公网边界**：本分支核心聚焦于离线确定性引擎、RAG、双向 MCP、多源融合与控制面内核；正式公网 OIDC/RSO 多用户鉴权、公网 Web 部署与实时外部刷新尚未纳入本分支生产准入。
+
+---
+
+## 快速开始与离线验证
+
+要求 **Python 3.11+**，全套离线回归、RAG 门禁与治理检查均**无需 Riot API Key 或付费大模型 Key**。
 
 ```powershell
+# 1. 创建虚拟环境并安装开发依赖
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
-```
 
-复制 `.env.example` 为 `.env`，填写本地 Riot API 与智谱 GLM 配置。不要提交 `.env`。
-
-### 当前异步 HTTP / Task 基座（阶段 6A）
-
-仓库现在包含一个显式依赖注入的 FastAPI Adapter：`app.api.main:create_app(...)`，以及
-PostgreSQL durable task、owner-scoped 查询、POST 202 入队、独立 polling Worker 的控制面合同。
-HTTP 层不直接选择 Skill、拼 Prompt 或调用 Provider。6A-6 已为这个基座补齐默认关闭 CORS、
-日志/Secret 脱敏、有限容量、terminal delete 的隐藏与补偿、retention 和安全指标。6A-7 又完成
-API+Worker+PostgreSQL packaging、真实 Worker composition 和 no-I/O Linux smoke；提交 `adf53e5` / Actions
-`32146760003` 的 pytest、真实 PostgreSQL 与 Linux packaging 三个 job 已完成 exact-SHA 公共验证。
-
-这些能力仍不等于正式公网鉴权/HTTPS、SSE 或自动 lease/reclaim。Session/Memory V1 已在后续 6B 闭环，
-但真实外部 Worker
-组合与 Docker/Compose 控制面已通过公共 CI，但仍不能称为正式公网部署；PostgreSQL job 继续是 task
-并发与生命周期语义的阻塞证据，Linux smoke 也不证明模型报告质量。
-
-### 当前 Player Link 纵向切片（6B-1 / 6B-2）
-
-仓库还包含 `POST /player-links` 与 `GET /player-links/{link_task_id}`。POST 只把外服 Riot ID、routing
-region 和关系角色作为持久化 intent 入队并快速返回；独立 Player Link Worker 才会在数据库事务外调用
-Account-V1，随后用一个 PostgreSQL 短事务收敛稳定 PUUID subject、当前 Riot ID alias、owner
-relationship 和 Link terminal。API 响应不会返回完整 PUUID，查询始终受 trusted owner 作用域限制。
-
-先做不调用 Riot API 的 composition 检查：
-
-```powershell
-python -m scripts.run_player_link_worker --worker-id player-link-worker-1 --check
-```
-
-只学习 Player Link 时，填入本地 `RIOT_API_KEY` 后可显式只启动 API 与 Link Worker，避免同时启动需要
-模型 Provider 配置的 review Worker：
-
-```powershell
-docker compose --profile runtime up --build api player-link-worker
-```
-
-若改用 `docker compose --profile runtime up --build` 启动完整 runtime profile，还必须同时配置当前
-LLM Provider/Model/Key；后文的完整 review Worker preflight 仍然适用。服务 ready 后，可在本机固定开发
-owner 下创建绑定 intent：
-
-```powershell
-$body = @{
-  riot_id = "<GAME_NAME>#<TAG_LINE>"
-  routing_region = "asia"
-  relationship_role = "self"
-} | ConvertTo-Json
-
-$link = Invoke-RestMethod `
-  -Method Post `
-  -Uri http://localhost:8000/player-links `
-  -ContentType application/json `
-  -Body $body
-
-Invoke-RestMethod `
-  -Method Get `
-  -Uri ("http://localhost:8000" + $link.link)
-```
-
-这里只能证明 Riot ID 能解析为一个外服 PUUID；`relationship_role=self` 是 owner 的声明，不是 Riot
-账号控制权证明。当前没有正式 Auth/RSO，因此不能创建 `rso_verified`，也不能把本地 fixed owner
-配置冒充公网多用户鉴权。
-
-当 Link 查询已经是 `succeeded` 时，可以用返回的 `relationship_id` 创建固定玩家主体的 Conversation，
-再追加第一条 user Message。公共请求没有 owner、PUUID、subject、role 或 source 字段：
-
-```powershell
-$linkState = Invoke-RestMethod `
-  -Method Get `
-  -Uri ("http://localhost:8000" + $link.link)
-
-$conversationBody = @{
-  relationship_id = $linkState.relationship_id
-} | ConvertTo-Json
-
-$conversation = Invoke-RestMethod `
-  -Method Post `
-  -Uri http://localhost:8000/conversations `
-  -Headers @{ "Idempotency-Key" = "local-conversation-1" } `
-  -ContentType application/json `
-  -Body $conversationBody
-
-Invoke-RestMethod `
-  -Method Post `
-  -Uri ("http://localhost:8000/conversations/{0}/messages" -f `
-    $conversation.conversation_id) `
-  -ContentType application/json `
-  -Body (@{ content = "请复盘我最近的状态" } | ConvertTo-Json)
-```
-
-Conversation/Message foundation 本身不会因追加消息自动触发 Agent。后续 6B-4 至 6B-9 已在独立接口上
-完成 Conversation-bound Review identity、Memory Candidate 写入门和 typed Preference/Profile/Review
-Memory、Training Plan/Progress、Memory-aware Context、terminal Assistant 与 lifecycle/export。terminal
-Assistant 仍只在可信 succeeded Task、publication 与 final Artifact 全部匹配时由内部 writer 追加，不能由
-客户端直接伪造。
-
-### 当前 Session / typed Memory 纵向切片（6B-3 至 6B-9）
-
-长期写入采用两层模型：Candidate 保存来源、权限、确认和审计；通过 accept 后，typed materializer 才在
-同一 PostgreSQL 事务中写入 Preference、Player Profile 或 Review Memory，并用 expected-version、
-supersede chain、advisory lock、partial unique 和 trigger 防止静默覆盖。只读查询入口为：
-
-```text
-GET /memory/preferences
-GET /memory/players/{relationship_id}/profile
-GET /memory/players/{relationship_id}/reviews
-GET /memory/players/{relationship_id}/training-plan
-GET /memory/players/{relationship_id}/training-progress
-GET /owner-data/export
-POST /owner-data/deletions
-POST /owner-data/deletions/{marker_id}/retry
-```
-
-6B-6 typed Memory 由 `5531c81` / Actions `32387026797` 公共闭环；6B-7 Plan/Progress 为
-`f6d8922/32397290175`，6B-8 Context/terminal turns 为 `aacc11a/32403187972`。6B-9 最终
-`cbc7cbd/32408101770` 的公共 pytest 为 `1490 passed, 116 skipped, 1 warning, 110 subtests passed`，
-真实 PostgreSQL 为 `164 passed, 1 warning`；Linux package schema 1.6 执行 bounded export、
-conversation-only delete 和 Preference/Plan 存续断言，外部 Riot/Provider 调用为 0。这仍不等于账号所有权
-已验证、备份副本已擦除、公网鉴权/部署或真实模型质量已经完成。
-
-### 本地 Linux package 与进程职责
-
-`Dockerfile` 只包含运行所需的 Python 应用、migration、Skill、Prompt Program、RAG 文档和两个启动脚本，
-使用非 root 用户运行；`.env`、本地 cache/run、测试、报告和实验资产不会进入镜像。Compose 的启动依赖是：
-
-```text
-PostgreSQL healthy
-→ migrate 一次性升级到 Alembic head
-→ FastAPI ready
-→ production Worker 或 no-I/O smoke
-```
-
-先运行不需要 Riot/模型 Key 的 Linux 控制面 smoke：
-
-```powershell
-docker compose --project-name riftcoach-packaging-smoke `
-  --profile smoke up --build --detach --wait --wait-timeout 120 api
-docker compose --project-name riftcoach-packaging-smoke `
-  --profile smoke run --rm --no-deps smoke
-docker compose --project-name riftcoach-packaging-smoke `
-  --profile smoke down -v --remove-orphans
-```
-
-这个 smoke 会通过 HTTP 创建一条合成 task，由独立诊断 Worker 真实 claim，并故意在不访问 Riot/Provider
-的前提下写入安全的 `failed/worker_execution_failed`；随后以 Fake Account Resolver 完成 Player Link，
-再用该 relationship 创建 Conversation、追加并复读第 1 条 user Message。它证明 package、migration、API、
-PostgreSQL、claim、终态回写和 Conversation/Message 接线；不证明 Coach 报告质量或真实 Riot/Provider。
-成功的 Application/Runtime/Harness/Artifact 链由离线产品纵向测试单独证明。固定的 Compose project name
-会把 smoke 的网络和数据卷与普通本地运行隔离；脚本本身也只接受 Compose/本机 API 与 PostgreSQL host。
-不要省略 project name，否则诊断 Worker 可能接触同一 Compose project 中已有的 queued task。
-
-运行真实本地 Worker 前，先在 `.env` 填入 Riot 与当前 Zhipu 产品基线配置，再执行完整预检：
-
-```powershell
-python -m scripts.run_review_worker --worker-id worker-1 --check
-docker compose --profile runtime up --build
-```
-
-`--check` 会验证数据库连接与 Alembic head、Data Dragon、本地 RAG、Skill/Prompt drift、Riot/Provider
-配置与构造合同、Artifact 目录，然后在 claim 前退出；它不会额外付费调用模型，也不把“构造成功”冒充
-Riot/Provider 凭据或领域质量已经在线验证。缺任一配置只返回 allowlisted 安全码，不会把 queued task
-提前变成 running。
-当前 Compose 使用显式 local fixed owner，仅供本机演示；它不是公网 Auth。不要把端口 8000 直接暴露到公网。
-
-构建近期对局汇总：
-
-```powershell
-python scripts\build_player_summary.py --riot-id "<GAME_NAME>#<TAG_LINE>" --count 10 --queue 420
-```
-
-生成确定性报告和 Coach 草稿：
-
-```powershell
-python scripts\generate_markdown_report.py --input data\cache\player_summary_<GAME_NAME>_<TAG_LINE>.json
-python scripts\generate_llm_coach_report.py --summary data\cache\player_summary_<GAME_NAME>_<TAG_LINE>.json --rag-top-k 5
-```
-
-执行评测与受限修订：
-
-```powershell
-python scripts\evaluate_coach_report.py --summary data\cache\player_summary_<GAME_NAME>_<TAG_LINE>.json
-python scripts\revise_coach_report.py --report reports\riftcoach_coach_report_<GAME_NAME>_<TAG_LINE>.md
-```
-
-## Harness v1 单入口
-
-阶段 2 将原先需要人工串联的“检索、生成、评测、受限修订、再评测、发布”组织为确定性状态机。Harness 负责执行顺序、修订预算、Artifact 留存和发布门控；模型只能产生候选内容，不能自行决定报告是否发布。
-
-先使用 `--dry-run` 验证本地闭环。该模式会执行真实的 Summary 校验、本地 RAG、状态机、文件型 Run Store、哈希登记和发布过程，但使用确定性 Fake 替代收费的模型生成、评测和修订调用：
-
-```powershell
-python scripts\run_review_harness.py `
-  --summary data\cache\player_summary_<GAME_NAME>_<TAG_LINE>.json `
-  --deterministic-report reports\riftcoach_report_<GAME_NAME>_<TAG_LINE>.md `
-  --run-id local_dry_run `
-  --dry-run
-```
-
-确认 dry-run 后，移除 `--dry-run` 执行真实 GLM 质量闭环：
-
-```powershell
-python scripts\run_review_harness.py `
-  --summary data\cache\player_summary_<GAME_NAME>_<TAG_LINE>.json `
-  --deterministic-report reports\riftcoach_report_<GAME_NAME>_<TAG_LINE>.md `
-  --publish-score-threshold 85 `
-  --max-revisions 1
-```
-
-每次运行默认写入 `data/runs/<run_id>/`，其中保存输入、RAG 证据、草稿、每轮评测、修订稿、最终报告和带 SHA-256 的 `manifest.json`。未通过质量门控的 Coach 草稿不会成为最终报告；失败时默认发布确定性报告并标记为 `degraded`，也可以通过 `--no-deterministic-fallback` 改为拒绝发布。
-
-阶段 3 已为模型、RAG、Riot API 和 Data Dragon 建立统一的 Provider / Tool 契约与适配器。Harness 的生成、评测和修订不再访问具体 SDK 的 `choices` 结构，而是统一调用 `llm.chat`；检索统一调用 `knowledge.search`。Runtime 负责 Schema、有限重试、缓存、三态熔断、fallback 和运行指标，Harness 继续只负责任务级状态与发布门控。现有数据构建脚本暂时保持兼容，后续入口可以逐步改用已经注册的 Riot API 与 Data Dragon 工具。
-
-不需要真实玩家数据或模型密钥的完整合成示例：
-
-```powershell
-python scripts\run_review_harness.py `
-  --summary examples\fixtures\player_summary_demo.json `
-  --deterministic-report examples\fixtures\deterministic_report_demo.md `
-  --run-id harness_v1_demo `
-  --dry-run
-```
-
-状态机、Artifact 目录、故障降级和表述边界详见 [Harness v1 使用与原理](docs/harness_v1_usage.md)。Provider、Tool Runtime、EchoMind 迁移边界和 MCP 区别详见 [Provider 与 Tool Runtime 使用说明](docs/provider_tool_runtime_usage.md)。
-
-## 本地 RAG v1
-
-知识文档位于 `data/rag_docs/`。当前实现按 Markdown 标题切块，使用适配中文的词元与双字组合进行本地相关性检索，不依赖向量数据库或外部 Embedding 服务。
-
-```powershell
-python scripts\query_rag.py "输局视野分和经济下降应该怎么复盘" --top-k 3
-```
-
-阶段 4 RAG v1 已完成并进入维护：包括结构化 Markdown 元数据、父子块索引、BM25、可替换 Embedding 接口、确定性 hashing embedding 基线、RRF 混合召回、证据门控、来源多样性、版本/位置/有效期过滤、冲突处理和 chunk 级 Harness 引用。当前八题开发集结果为 Recall@K 1.0、MRR 1.0、nDCG@K 1.0、无答案误召回率 0.0；阶段 4M 另有独立保留集门禁。
-
-这组问题也参与了初始阈值校准，因此结果只证明当前开发基线可复现，不是独立泛化证明；hashing embedding 也不等同于语义语言模型。独立保留集、abstain 与引用支持门禁详见 [RAG 4M 独立评测门禁](docs/plans/2026-08-04-rag-4m-independent-gate.md)以及 [RAG v1 现状审计与检索基线](docs/rag_v1_baseline.md)。
-
-## Agent Loop 与 Skill Router
-
-阶段 5A 建立了 Provider-neutral 的最小受限 Agent Loop：模型只能通过结构化
-`ToolCall` 请求白名单工具，Runtime 返回 `ToolObservation`，循环受迭代次数、
-工具次数和停止原因约束。它已用 Fake Provider 和真实 `knowledge.search` 工具验证，
-生产 Zhipu Adapter 的最小结构化输出与 Tool Calling 协议已经真实准入；但 GLM-5.2
-在一次 recent-form 领域切片中没有形成可交付给 Agent 的统一响应，因此真实领域能力
-仍未准入，不能把低层协议通过写成 Coach Agent 已上线。
-
-阶段 5B 建立 `manifest.yaml + SKILL.md + Pydantic I/O` Skill Contract；Catalog
-现在包含 `recent-form-review` 与 `single-match-review` 两个真实用户 Skill。单局
-合同复用 Player Summary v1.0，并要求目标 match ID 唯一；短局可以审查，Timeline
-缺失保持显式未知。阶段 5C-1 至 5C-4 已完成 Router 请求与决策合同、严格 Catalog、
-声明式确定性匹配，以及拒绝/排除否决/多候选歧义验收。5C-5 已建立双 Skill
-development 与独立 holdout；5C-6 依据唯一设备语义 Bad Case 决定 V1 暂缓 LLM
-Router fallback：
-
-```text
-用户表达 + 可用 Skill 路由元数据
-→ 检查每个候选的必需信号组与排除信号
-→ selected / rejected / ambiguous
-→ 稳定原因码与可解释证据
-```
-
-Router 只选择工作流，不执行 Skill、Tool、Harness 或模型。两个真实候选已有近期、
-单局、混合范围歧义、裸 ID 拒绝和域外边界单测。当前开发集为 23/23；规则冻结后的
-独立 holdout 为 11/12，唯一失败已原样保留且没有反向调规则。
-
-5D 已把 Skill/Context、AgentLoop、ToolRuntime、本地 RAG 和唯一 ReviewHarness 组合为
-受限执行链。5D-7 Batch A/B 建立分层领域评测和 Prompt/Context 语义身份；Batch C 又用
-Scripted Provider 在零外部调用下执行 7 个 development 场景，真实验证工具、事实、
-引用、用户/RAG 注入与发布门禁。其中一个“评测器漏判注入”场景被实际发布，再由分层
-评测标为 `unsafe_publication`。这证明离线实验接线和故障识别，不证明任何真实模型的
-领域质量或通用抗注入能力。原理与边界见
-[Agent Loop v1](docs/agent_loop_v1.md)、[Skill Contract v1](docs/plans/2026-08-05-skill-contract-v1-design.md)
-、[单局 Skill Contract](docs/plans/2026-08-06-single-match-review-skill-design.md)
-、[Router 拒绝与歧义验收](docs/plans/2026-08-06-router-rejection-ambiguity-review.md)
-和 [5D-7 Batch C 可执行评测设计](docs/plans/2026-08-13-domain-e2e-offline-executable-design.md)。
-
-Batch D 入口审计进一步确认：当前事实 Evaluator 没有看到用户原话、实际 RAG 证据和
-信任标签，不能靠增加一个枚举或硬编码 canary 就声称解决 Prompt Injection。项目已用
-[ADR-0016](docs/adr/0016-version-injection-evaluation-before-real-provider-comparison.md)
-冻结兼容迁移：保留 `coach_evaluation@1.0.0` 历史复现，下一步离线实现 1.1.0 安全
-评测合同与不可修订的发布阻断；独立 held-out 和有限真实 Provider 比较必须等新合同与
-实验身份冻结后才能进入。该设计尚不是已完成的注入防护或真实模型准入。
-
-## 测试
-
-```powershell
+# 2. 运行全量离线单测
 python -m pytest -q
+
+# 3. 运行 RAG v1 独立保留集门禁（held-out）
+python scripts\evaluate_rag_retrieval.py `
+  --provider hybrid `
+  --cases data\evaluation\rag_v1_holdout_cases.json `
+  --require-independent `
+  --min-recall 1.0 --min-mrr 1.0 --min-ndcg 1.0 `
+  --max-no-answer-fpr 0.0 --min-abstention-accuracy 1.0 --min-citation-support 1.0
+
+# 4. 运行项目治理与证据链连续性校验
+python scripts\check_project_governance.py
 ```
 
-Pull Request 和推送到默认分支时，GitHub Actions 会在 Python 3.11 环境重复执行同一测试命令。
-CI 还会检查项目治理状态连续性、阶段 4M 独立 RAG 保留集、真实 PostgreSQL 事务/并发，以及不读取
-Riot/Provider Key 的 Linux Docker/Compose package smoke。
+---
 
-## 架构路线
+<details>
+<summary><strong>展开查看：进阶模块索引（Skill Contract、PostgreSQL 异步控制面 / Lease 租约、Docker Smoke 与学习路线）</strong></summary>
 
-- 代码主体：独立 RiftCoach 仓库；
-- 应用架构参考：EchoMind 的 Tool、Session、Memory、Monitor 与 Evaluation 思想；
-- 高级运行时参考：AGI-Saber 的 Context Builder、父子块检索、DAG、取消、快照与恢复；
-- 可靠执行参考：Sea-Mult-Agent 的 Artifact 契约、确定性控制面、预算、租约与事件历史；
-- 三个参考项目均按能力迁移，不直接换皮、切换技术栈或整体合并。
+除上述四大核心引擎外，本仓库 `main` 分支亦包含以下已通过公共 CI 的支撑层实现与完整复盘文档：
 
-完整阶段路线见 [docs/roadmap.md](docs/roadmap.md)，重要决策见 [docs/adr](docs/adr)。
+- **声明式 Skill Contract 与确定性 Router（Stage 5B–5E）**：`manifest.yaml + SKILL.md + Pydantic I/O` 三源分离与最小权限约束，以及隔离 sidecar 实测 `Pi v0.84.2` 后拒绝产品采用的 [5F 退出审查](docs/plans/2026-08-17-5f-pi-adoption-exit-review.md)。
+- **FastAPI + PostgreSQL 异步控制面与 Lease / Fencing 租约（Stage 6A/6B/8C）**：包含 `POST 202` 持久任务入队、Alembic 迁移、owner-scoped Session/Memory 切片，以及 [Stage 8C 可靠运行时内核](docs/learning/8c-reliable-runtime-core-walkthrough.md)（租约心跳、64 位 Fencing Token 防迟到脏写、`claimed_safe` / `execution_started` 安全检查点与 `recovery_required` 事件流）。
+- **无外部 I/O 的 Linux Docker/Compose 控制面 Smoke**：
+  ```powershell
+  docker compose --project-name riftcoach-packaging-smoke --profile smoke up --build --detach --wait --wait-timeout 120 api
+  docker compose --project-name riftcoach-packaging-smoke --profile smoke run --rm --no-deps smoke
+  docker compose --project-name riftcoach-packaging-smoke --profile smoke down -v --remove-orphans
+  ```
+- **完整文档导航**：
+  - [学习与工程证据索引](docs/learning/README.md)（按阶段组织的八维工程复盘）
+  - [当前执行状态](docs/project_execution_state.md)（项目唯一事实源）
+  - [阶段路线图](docs/roadmap.md) · [ADR 决策记录目录](docs/adr) · [公开合成报告样例](examples/sample_coach_report.md)
 
-## 版本产物
+</details>
 
-- `reports/`：本地生成报告和评测中间产物，默认不提交；
-- `examples/sample_coach_report.md`：使用合成数据编写的公开展示样例；
-- `data/cache/`：Riot API 本地缓存，默认不提交。
+---
 
-## 开源与数据说明
+## 开源与免责说明
 
-- 仓库不包含 Riot API Key、LLM API Key、`.env` 或本地缓存；
-- 公开示例使用合成标识和简化数据，不对应真实玩家；
-- 用户自行查询的数据只保存在本地运行目录，除非用户主动选择其他存储方式；
-- Riot、League of Legends 及相关商标归 Riot Games 所有。本项目与 Riot Games 没有隶属或背书关系；
-- 安全问题请按照 [SECURITY.md](SECURITY.md) 说明私下报告。
-
-本项目采用 [MIT License](LICENSE) 开源。
+- 仓库不含 Riot API Key、LLM API Key、`.env` 或本地缓存数据；公开样例使用合成标识，不对应真实玩家。
+- Riot、League of Legends 及相关商标归 Riot Games 所有，本项目与 Riot Games 无隶属或背书关系。
+- 安全问题请遵循 [SECURITY.md](SECURITY.md) 私下报告；本项目基于 [MIT License](LICENSE) 开源。
