@@ -1,8 +1,30 @@
 # RiftCoach 产品推进与验收计划
 
+## 2026-12-12 P3/P4：把混合位置误读变成可核对的观摩问题
+
+- 目标：首次阅读能定位一场对局、两个时间点和一个回放问题，区分分路均值与胜负原因。只使用原五场，不改已审报告。
+- 实现：`app/lol/role_comparison.py` 从纳入样本的逐局补刀率按位置和胜负分组，按汇总口径舍入。时间线完整时取可比位置负局的前两次早期阵亡作为示例，不排名失误。无位置交集时明确不可比；缺失、重复或不确定的数据不凑数。
+- 复现：仓库根目录 `python -X utf8 -m scripts.preview_role_notes <player_summary.json>` 输出只读笔记；`python -X utf8 -m scripts.preview_role_review <12月2日运行目录> <11月观摩运行目录>` 编译空 Memory 的封存五场观摩输入。验证器要求原请求及工具前缀与合同一致，不代替新生成或评审。两份案例使用同一批素材，不算独立留出。
+- 证据：`data/evaluation/results/role_comparison_preview_20261212.json`。12 月 2 日生成上界 32918/47238；四审 62258/57862/56358/51962 原样。11 月第三轮用回执前缀 18467 + 46724 + 15135 + 四审预留 321536 = 401862，余 58。新输出改变后仍须逐步重算，不扩预算。53 项测试通过。未新增模型、取源或 Key 使用。
+- 下一行动：将候选独立绑定在显式观摩 Worker，验证普通发起、恢复、审查与证据读取；旧版本或用途不匹配即拒绝混用。正式新模型与在线绑定尚未验证，不沿用旧付费额度。P3_not_accepted。
+
+以下为历史记录。
+
+2026-12-02 终局：Docker Engine已恢复，新独立PostgreSQL任务76d63475-e852-48ac-975c-ac28d1aa9797 / run review_7166440e2cda49e7b9bd3afcbabe1a14在1.7.11绑定下完成并发布；2次生成、双初审、唯一确定性两处修订及双fresh，共6HTTP/92607known tokens/204.391活动秒，unknown/retry/未决0。最终稿4088bytes/SHA3850de6b9db5523b2e4be95a1602aa28e6937168c20d3ad0e791aa5825f26c04与双fresh/API一致，1440/320全文、表格、用量和Evidence通过；SQL仅1任务/1会话/1消息/1快照，Training0。旧封存221文件未变。实际玩家口吻未通过：selected_sample、知识文件名与重复正式声明仍在正文；标准称呼可识别，不强求外号。页面定位采用封存身份本地只读投影，不代表在线档案绑定通过。结果data/evaluation/results/player_wording_observed_closeout_20261202.json；Control/sql-wording-20261202/human-review.md。
+
+下一行动：沿现有P3/P4卡离线核实际生成输入中结构/引用/来源说明与口吻规则，准备保留事实、来源、引用、observed边界的最小表达修订并测完整输入预算。本次任务已终局，不重开、不将剩余额度转为第二任务；新付费不在本次授权内。P3_not_accepted、Stage8E和默认准入保持。
+
+以下为本包历史过程记录。
+
+2026-12-02 用户明确“授权”：已批准 docs/plans/2026-12-02-player-wording-acceptance.md 的一项1.7.11新观摩任务（8HTTP/401920含unknown tokens/900活动秒，无自动重试/新取源，允许两项既有模型凭据）。授权记录 player_wording_execution_approval_20261202.json；不再重复申请同范围许可。新外置执行器 run_wording_task_20261202.py 已移除旧任务恢复分支，通过导入/版本/来源检查，并固定221份封存文件哈希。
+
+本次执行前环境检查：Docker最初未运行；正常启动Desktop后engine init API持续超时，docker desktop restart --timeout 45失败退出，进程仍在。具体回执 Control/docker-wording-preflight-20261202.json。未强杀、未清理socket或恢复出厂；真实Key读取/SQL任务创建/模型请求0。下一行动：恢复Docker Engine后，以已授权的唯一新任务执行隔离SQL零发送预检，再沿同一task/run生成与审查；无需再次授权，不能把环境问题记为模型失败。
+
+2026-12-02 终局：适配器补丁 HEAD bfd3bd960e6eefa9687fedf30dfa131fd6bdb19a 的 CI46791595333 已核全部12项 completed/success，含web、四个PostgreSQL分片、迁移、pytest及打包。终局保存Control/ci-terminal-46791595333.json；ci-handoff已更新，无monitor需删除。16项本地定向检查与完整五场零发送预检继续有效；新口吻实际输出未执行。终局记录随下一实质包提交。
+
 2026-12-02：5830a3f00048b38b8e3382ad2d32f41f6d4eb4d3 的 CI45170077053 已核全部12项 completed/success；四个SQL分片经仓库verify核352项完整执行、零跳过，含新增11例，迁移成功。回执、分片ZIP及核对结果保存在Control；旧初查回执保留，riftcoach-ci monitor经应用确认不存在。版本绑定包工程验证已收口，实际新模型自然度仍未验收。
 
-2026-12-02 当前包：准备一份新口吻观摩报告验收时，发现封存来源适配器只接受旧Chat profile。已将allowlist扩到旧Chat及显式wording两个profile，预检可选择版本并携带私有绑定；默认和旧任务不变。完整封存材料通过新profile真实executor零发送边界：首请求32948输入上界/30793字节，含四审预留370868，真实凭据/模型/新取源/SQL任务0。该预检为易失continuation与空Memory，不冒充SQL/API实测；本次局部适配器补丁仍需自身提交CI。具体验收任务、历史第三轮仅余28的限制、人评和失败分支见 docs/plans/2026-12-02-player-wording-acceptance.md。
+2026-12-02 当前包：准备一份新口吻观摩报告验收时，发现封存来源适配器只接受旧Chat profile。已将allowlist扩到旧Chat及显式wording两个profile，预检可选择版本并携带私有绑定；默认和旧任务不变。完整封存材料通过新profile真实executor零发送边界：首请求32948输入上界/30793字节，含四审预留370868，真实凭据/模型/新取源/SQL任务0。该预检为易失continuation与空Memory，不冒充SQL/API实测；本次局部适配器补丁已由bfd3bd96的同提交CI终局核验。具体验收任务、历史第三轮仅余28的限制、人评和失败分支见 docs/plans/2026-12-02-player-wording-acceptance.md。
 
 2026-11-23：新任务创建绑定 generation profile 与组件快照的实质包已实现，显式 Worker sol-dual-product-wording-v2 / 1.7.11 使用新生成口吻，旧 Chat 四审保持。普通及 conversation API 由服务端显式选择，默认不变；同幂等键返回原绑定，Worker 在源/模型 IO 前及行锁内复核，旧 NULL 任务不交给新 Worker。实际 Runtime pass/repair 续接通过，完整封存输入与离线候选一致，历史第三轮仍余28；真实模型/Key/新取源/封存任务写入0。13 Runtime/2当前清单及web前置11项通过；当时SQL新增11例仅收集、本机Docker API超时；12-02已由同提交CI完成SQL和迁移核验。本机历史状态不影响已核远端结果，P3仍未完成。见 ADR0122 与 product_generation_binding_20261123.json。
 
@@ -20,7 +42,7 @@
 
 11-19 已接入独立离线生成版本 product-generation-player-wording-v2。实际 ProductContextBuilder 与 AgentRunCompiler 重新渲染同一份五场材料，三轮含真实后缀的完整输入上界为 32948 / 42388 / 46754；第三轮沿用历史用量与输出上限，整任务预留 401892/401920。Chat 四审完整请求与封存回执逐字节一致；Responses 同四个上下文仅作离线构造。新版本的组件清单绑定父版本、程序、生成策略与实现；12 个旧运行配置与 2 个既有清单均通过。结果见 `data/evaluation/results/product_player_wording_compile_20261119.json`。
 
-下一行动：核验本次封存来源适配器补丁同提交CI；通过后按已准备的单项1.7.11观摩任务申请新付费执行范围。此前单项授权已终局，不重开旧任务。P3_not_accepted、Stage8E和默认准入保持。
+下一行动：本次新任务已获授权；恢复Docker Engine后完成独立SQL零发送预检，按既定预算沿唯一新task/run执行。具体环境诊断及零费用状态见当前记录。旧任务不重开，P3_not_accepted、Stage8E和默认准入保持。
 
 以下为历史记录（截至 11-16 的准备与等待状态）。
 

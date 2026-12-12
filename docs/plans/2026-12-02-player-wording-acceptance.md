@@ -1,6 +1,8 @@
 # 新口吻实际输出验收：一份五场观摩报告
 
-状态：输入、验收标准与预算已准备；未新建真实任务、未读取真实凭据、未发送模型。属于现有 P3/P4 工作卡，Stage8E / P3_not_accepted / 默认准入保持。工程验证与实际内容验收分开。
+状态：单项任务已终局，运行闭环与双fresh通过，玩家口吻未通过人工验收。2026-12-02 终局：Docker Engine已恢复，新独立PostgreSQL任务76d63475-e852-48ac-975c-ac28d1aa9797 / run review_7166440e2cda49e7b9bd3afcbabe1a14在1.7.11绑定下完成并发布；2次生成、双初审、唯一确定性两处修订及双fresh，共6HTTP/92607known tokens/204.391活动秒，unknown/retry/未决0。最终稿4088bytes/SHA3850de6b9db5523b2e4be95a1602aa28e6937168c20d3ad0e791aa5825f26c04与双fresh/API一致，1440/320全文、表格、用量和Evidence通过；SQL仅1任务/1会话/1消息/1快照，Training0。旧封存221文件未变。实际玩家口吻未通过：selected_sample、知识文件名与重复正式声明仍在正文；标准称呼可识别，不强求外号。页面定位采用封存身份本地只读投影，不代表在线档案绑定通过。结果data/evaluation/results/player_wording_observed_closeout_20261202.json；Control/sql-wording-20261202/human-review.md。
+
+下一行动：沿现有P3/P4卡离线核实际生成输入中结构/引用/来源说明与口吻规则，准备保留事实、来源、引用、observed边界的最小表达修订并测完整输入预算。本次任务已终局，不重开、不将剩余额度转为第二任务；新付费不在本次授权内。P3_not_accepted、Stage8E和默认准入保持。
 
 ## 任务与比较对象
 
@@ -18,7 +20,7 @@ API 服务端显式设置 `RIFTCOACH_TASK_GENERATION_PROFILE`，Worker 设置 `R
 
 12-02 准备时发现 `compose_archived_executor` 只接受旧 Chat profile，导致此来源路径不能使用新 Worker。本次仅扩展到两个明确允许的 Chat profiles，并让零发送预检显式选择版本、携带对应私有绑定；其他 profile 仍拒绝，默认仍是旧 profile。替身凭据、禁止网络和传输的真实 executor 已使用完整五场材料到达 `session_model_boundary`，模型意图/请求/未知预留均为 0。结果见 `wording-preflight-20261202/result.json`。
 
-该预检使用易失 continuation 与空 Memory，不是 SQL/API 生命周期验证。版本绑定本包基线 `5830a3f0` 的 CI `45170077053` 已 12 项成功、352 项 SQL 全执行且零跳过，含新增 11 例；本次适配器补丁还须其自身提交的 CI。旧资料及旧 CI 不冒充新补丁通过。
+该预检使用易失 continuation 与空 Memory，不是 SQL/API 生命周期验证。版本绑定本包基线 `5830a3f0` 的 CI `45170077053` 已 12 项成功、352 项 SQL 全执行且零跳过，含新增 11 例；本次适配器补丁 bfd3bd96 的 CI46791595333 已于12-02核12项 completed/success，终局回执单独保存。
 
 ## 完整输入与成本边界
 
@@ -56,6 +58,9 @@ API 服务端显式设置 `RIFTCOACH_TASK_GENERATION_PROFILE`，Worker 设置 `R
 3. 完整预检通过后，沿同一 task/run 续接执行，每次新模型操作前检查预算；遇缺来源、身份漂移、预算不足或 receiptless/未知请求先保存当前状态。确证本地缺陷可局部修复后在原成功前缀续接；不能清零未知账、自动重试、换任务绕预算或为得到 pass 重新生成。
 4. 双审冲突/实质缺陷进入既有唯一修订与双 fresh；超过预算或无法可靠修复则停在实际状态，报告成本、未决与原因。不要因为一个失败丢弃成功前缀，也不把风格偏好升级为事实拒绝。
 
-## 当前待决策
+## 授权及执行状态
 
-此前 11-09 授权明确限一项 Chat1.7.10 任务，已于 11-18 终局；本次“继续”覆盖工程修复和准备，不能把旧任务剩余总槽转作新模型额度。依据现有授权记录 `data/evaluation/results/sol_product_player_language_execution_approval_20261109.json`，完成本补丁工程验证后申请上述一项 1.7.11 新任务范围。这里不宣布模型已执行或自然度已通过。
+此前 11-09 授权明确限一项 Chat1.7.10 任务，已于 11-18 终局；本次“继续”覆盖工程修复和准备，不能把旧任务剩余总槽转作新模型额度。依据现有授权记录 `data/evaluation/results/sol_product_player_language_execution_approval_20261109.json`，本补丁工程验证已完成，用户12-02明确“授权”批准上述一项1.7.11新任务范围。旧单项授权不复用；新的费用/凭据授权已生效，无需重复确认。当前Docker启动/正常重启失败，回执位于Control/docker-wording-preflight-20261202.json；新SQL任务、凭据读取和模型请求仍为0。环境恢复后继续同范围。
+
+
+执行结果补充：上述执行前环境阻塞已于用户重启后解除。真实任务、两项模型凭据和6次HTTP均已执行；原授权及过程记录保留，不复用为新任务许可。

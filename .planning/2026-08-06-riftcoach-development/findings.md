@@ -1,8 +1,24 @@
+## 2026-12-12 分路与正文表达
+
+生成系统区出现 selected_sample，数据区有 zh_CN，检索片段有文件名；仅定位来源，不据此断言唯一成因。保留独立绑定用途段，移除生成附录内重复用途全文后可加入只读分路事实。混合位置胜负 8.14/5.38 与中单 7.56/7.70 方向相反，不能据此认定补刀导致输赢。两份历史运行仅证明相同样本的预算与重建，不证明迁移性。
+
+## 2026-12-02 Docker恢复与1.7.11实际输出终局
+
+2026-12-02 终局：Docker Engine已恢复，新独立PostgreSQL任务76d63475-e852-48ac-975c-ac28d1aa9797 / run review_7166440e2cda49e7b9bd3afcbabe1a14在1.7.11绑定下完成并发布；2次生成、双初审、唯一确定性两处修订及双fresh，共6HTTP/92607known tokens/204.391活动秒，unknown/retry/未决0。最终稿4088bytes/SHA3850de6b9db5523b2e4be95a1602aa28e6937168c20d3ad0e791aa5825f26c04与双fresh/API一致，1440/320全文、表格、用量和Evidence通过；SQL仅1任务/1会话/1消息/1快照，Training0。旧封存221文件未变。实际玩家口吻未通过：selected_sample、知识文件名与重复正式声明仍在正文；标准称呼可识别，不强求外号。页面定位采用封存身份本地只读投影，不代表在线档案绑定通过。结果data/evaluation/results/player_wording_observed_closeout_20261202.json；Control/sql-wording-20261202/human-review.md。
+
+下一行动：沿现有P3/P4卡离线核实际生成输入中结构/引用/来源说明与口吻规则，准备保留事实、来源、引用、observed边界的最小表达修订并测完整输入预算。本次任务已终局，不重开、不将剩余额度转为第二任务；新付费不在本次授权内。P3_not_accepted、Stage8E和默认准入保持。
+
+## 2026-12-02 新任务授权与执行前环境检查
+
+2026-12-02 用户明确“授权”：已批准 docs/plans/2026-12-02-player-wording-acceptance.md 的一项1.7.11新观摩任务（8HTTP/401920含unknown tokens/900活动秒，无自动重试/新取源，允许两项既有模型凭据）。授权记录 player_wording_execution_approval_20261202.json；不再重复申请同范围许可。新外置执行器 run_wording_task_20261202.py 已移除旧任务恢复分支，通过导入/版本/来源检查，并固定221份封存文件哈希。
+
+本次执行前环境检查：Docker最初未运行；正常启动Desktop后engine init API持续超时，docker desktop restart --timeout 45失败退出，进程仍在。具体回执 Control/docker-wording-preflight-20261202.json。未强杀、未清理socket或恢复出厂；真实Key读取/SQL任务创建/模型请求0。下一行动：恢复Docker Engine后，以已授权的唯一新任务执行隔离SQL零发送预检，再沿同一task/run生成与审查；无需再次授权，不能把环境问题记为模型失败。
+
 ## 2026-12-02 CI终局与新口吻验收准备
 
 2026-12-02：5830a3f00048b38b8e3382ad2d32f41f6d4eb4d3 的 CI45170077053 已核全部12项 completed/success；四个SQL分片经仓库verify核352项完整执行、零跳过，含新增11例，迁移成功。回执、分片ZIP及核对结果保存在Control；旧初查回执保留，riftcoach-ci monitor经应用确认不存在。版本绑定包工程验证已收口，实际新模型自然度仍未验收。
 
-2026-12-02 当前包：准备一份新口吻观摩报告验收时，发现封存来源适配器只接受旧Chat profile。已将allowlist扩到旧Chat及显式wording两个profile，预检可选择版本并携带私有绑定；默认和旧任务不变。完整封存材料通过新profile真实executor零发送边界：首请求32948输入上界/30793字节，含四审预留370868，真实凭据/模型/新取源/SQL任务0。该预检为易失continuation与空Memory，不冒充SQL/API实测；本次局部适配器补丁仍需自身提交CI。具体验收任务、历史第三轮仅余28的限制、人评和失败分支见 docs/plans/2026-12-02-player-wording-acceptance.md。
+2026-12-02 当前包：准备一份新口吻观摩报告验收时，发现封存来源适配器只接受旧Chat profile。已将allowlist扩到旧Chat及显式wording两个profile，预检可选择版本并携带私有绑定；默认和旧任务不变。完整封存材料通过新profile真实executor零发送边界：首请求32948输入上界/30793字节，含四审预留370868，真实凭据/模型/新取源/SQL任务0。该预检为易失continuation与空Memory，不冒充SQL/API实测；本次局部适配器补丁已由bfd3bd96的同提交CI终局核验。具体验收任务、历史第三轮仅余28的限制、人评和失败分支见 docs/plans/2026-12-02-player-wording-acceptance.md。
 
 下一行动：核验本次封存来源适配器补丁同提交CI；通过后按已准备的单项1.7.11观摩任务申请新付费执行范围。此前单项授权已终局，不重开旧任务。P3_not_accepted、Stage8E和默认准入保持。
 
@@ -8940,3 +8956,6 @@ scripts/original15_remaining_launch.py只允许observed:4→observed:5，直接�
 已确认两项既有凭据可从本机读取。智谱沿用主仓库被 Git 忽略的本机 .env，天机阁企业专线沿用 Windows Credential Manager。11-09 只查了进程变量，没有运行新任务的 Worker，旧预检“缺少已配置凭据”的结论由本次复核替代。 复核证据见 Control/work-audit-20261110.md，批准原件见 data/evaluation/results/sol_product_player_language_execution_approval_20261109.json。P3 尚未验收。
 
 用既有 Worker 依赖注入接入封存来源和两项凭据读取器，以替身传输验证该任务的普通入口、首请求和零新取源。公共 CI 须覆盖准备实际执行的提交。11-10 当前 Docker Linux daemon 不可达，复验隔离 SQL 时先确认正常启动。
+
+
+2026-12-02 环境恢复与执行：用户完成重启后，Docker Desktop 4.101.0/Engine29.10.1已正常响应，新Windows backend启动于11:49，内核为默认6.18.58.1-microsoft-standard-WSL2；仅证明当前组合恢复，不认定实验内核唯一根因。新独立PostgreSQL已迁移至0016，真实SQL/API/Memory/continuation零发送预检通过，既有两项模型凭据读取成功。唯一新task 76d63475-e852-48ac-975c-ac28d1aa9797 / run review_7166440e2cda49e7b9bd3afcbabe1a14绑定1.7.11；首请求32948输入上界/30802字节，含输出及四审预留370868。外置driver首次续接错误期待SQL状态paused，发送前断言阻断且请求0；已按实际枚举修正为recovery_required，保留同一检查点续接，费用以新回执为准。证据Control/sql-wording-20261202和docker-update-diagnosis-20261202/recovered.json。

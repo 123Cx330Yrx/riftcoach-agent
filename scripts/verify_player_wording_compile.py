@@ -23,11 +23,10 @@ from app.tools.adapters.knowledge import build_knowledge_tools
 from app.tools.registry import ToolRegistry
 
 
-def verify(root):
+def compile_archive(root, *, candidate_builder=None):
     def read(path):
         return json.loads(path.read_bytes())
 
-    transport = root / '.continuation/transport' / root.name
     summary = read(root / 'inputs/player_summary.json')
     projection = SimpleNamespace(summary_digest=read(root / 'evidence_publication_manifest.json')['summary_digest'],
         bundle=EvidenceBundle.model_validate_json((root / 'evidence_bundle.json').read_bytes()))
@@ -77,6 +76,16 @@ def verify(root):
     assert worker_compiled == new
     assert old.messages[1:] == new.messages[1:] and old.allowed_tools == new.allowed_tools
     assert all(new.metadata[k] == v for k,v in old.metadata.items() if k != 'context_estimated_tokens')
+    candidate = compile_with(candidate_builder) if candidate_builder is not None else None
+    return old, new, candidate, registry
+
+
+def verify(root):
+    def read(path):
+        return json.loads(path.read_bytes())
+
+    transport = root / '.continuation/transport' / root.name
+    old, new, _, registry = compile_archive(root)
     rows = []
     for ordinal in (1, 2, 3):
         req = request_from_raw((transport/f'generation/request-{ordinal:03}.json').read_bytes())

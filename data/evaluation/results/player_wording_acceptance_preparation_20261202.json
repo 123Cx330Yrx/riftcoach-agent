@@ -65,7 +65,89 @@
     }
   },
   "acceptance_plan": "docs/plans/2026-12-02-player-wording-acceptance.md",
-  "new_patch_ci": "pending for this patch; base CI does not cover new adapter change",
+  "new_patch_ci": {
+    "head": "bfd3bd960e6eefa9687fedf30dfa131fd6bdb19a",
+    "run_id": 46791595333,
+    "status": "completed",
+    "conclusion": "success",
+    "all_12_success": true,
+    "checked_at": "2026-12-02T03:08:48.876393+00:00",
+    "receipt_sha256": "d93655de691a8843dd9676ef8b8349f7d39db891dda0359f7fbb63c190b8620e",
+    "jobs": [
+      {
+        "name": "packaging-smoke",
+        "databaseId": 143155151644,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "pytest-shards (2)",
+        "databaseId": 143155151984,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-tests (0)",
+        "databaseId": 143155151997,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-tests (2)",
+        "databaseId": 143155152002,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "pytest-shards (0)",
+        "databaseId": 143155152038,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "web-checks",
+        "databaseId": 143155152039,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "pytest-shards (3)",
+        "databaseId": 143155152048,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-tests (1)",
+        "databaseId": 143155152062,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-tests (3)",
+        "databaseId": 143155152064,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "pytest-shards (1)",
+        "databaseId": 143155152127,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "postgres-migrations",
+        "databaseId": 143158165233,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "pytest",
+        "databaseId": 143184178063,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
   "boundaries": {
     "new_paid_authorization": false,
     "live_model_requests": 0,
@@ -79,7 +161,7 @@
     "full_archived_executor_preflight": "passed, offline placeholder credentials and network forbidden",
     "governance": "passed",
     "diff_check": "passed",
-    "sql_scope": "No SQL behavior changed by adapter allowlist/preflight patch; base CI executed 352 SQL cases, new patch CI pending",
+    "sql_scope": "No SQL behavior changed by adapter allowlist/preflight patch; base CI executed 352 SQL cases, new patch four SQL shard jobs and migrations also completed/success.",
     "unrelated_probe_sha256": "92927957d456eb38009b728c7f261e3a419077f392f7d03df391ab145a6946db"
   }
 }
