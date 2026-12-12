@@ -63,8 +63,8 @@ class ProductBudget(SessionBudget):
 class ProductWorkflow(SessionWorkflow):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        from . import sol_contract, sol_chat_contract, player_wording_worker
-        if self.contract_module not in (sol_contract, sol_chat_contract, player_wording_worker) or not self.session.worker_product:
+        from app.tasks.continuation import product_contracts
+        if self.contract_module not in product_contracts() or not self.session.worker_product:
             raise ValueError('product_workflow_binding')
         self.identical_coordination = None
 

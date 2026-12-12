@@ -8,8 +8,8 @@ import json
 
 
 CURRENT_INVENTORY_SNAPSHOTS = {
-    'natural-duty': 'natural_duty_qualification_inventory_player_language_20261103.json',
-    'sol-review': 'sol_review_qualification_inventory_player_language_20261103.json',
+    'natural-duty': 'natural_duty_qualification_inventory_observed_role_20261212.json',
+    'sol-review': 'sol_review_qualification_inventory_observed_role_20261212.json',
 }
 
 
@@ -27,7 +27,7 @@ def check_inventories(repository: Path) -> int:
 def check() -> int:
     from app.runtime import coach_contract as coach
     from app.evaluation import natural_duty_contract, sol_natural_contract, sol_necessity_contract, sol_review_contract
-    from app.product import sol_contract, sol_chat_contract, player_wording_worker
+    from app.product import sol_contract, sol_chat_contract, player_wording_worker, observed_role_worker
     from app.runtime.composition import RuntimeCompositionRoot
 
     profiles = (
@@ -43,6 +43,7 @@ def check() -> int:
         ('sol_product_v1', sol_contract.CONTRACT),
         ('sol_product_chat_v1', sol_chat_contract.CONTRACT),
         ('sol_product_wording_worker_v2', player_wording_worker.CONTRACT),
+        ('sol_product_observed_role_v1', observed_role_worker.CONTRACT),
     )
     repository = Path(__file__).resolve().parents[1]
     root = repository / 'examples/runtime_profiles'

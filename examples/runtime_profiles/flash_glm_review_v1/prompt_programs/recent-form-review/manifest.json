@@ -227,7 +227,7 @@
     {
       "component_id": "app.runtime.coach_contract",
       "source": "app/runtime/coach_contract.py",
-      "sha256": "15289cdd84414081238d2858df4ed55480f3693197332a53046ecffb2aa1915f"
+      "sha256": "8578ea9767ca9b5a0f6c07b9327db743563aa39e939763feca64799343fe152c"
     },
     {
       "component_id": "app.providers.zhipu_profiles",
@@ -262,7 +262,7 @@
     {
       "component_id": "app.runtime.models",
       "source": "app/runtime/models.py",
-      "sha256": "249d3dce07000485615d108fe04ed2a7d1f16b868f18d8c398d5d8eff47d9315"
+      "sha256": "3c1718e5a3458831d57d956883d3bbadc65ad29e13e219a89e1484f4ccc01423"
     },
     {
       "component_id": "app.model_runtime",
@@ -275,5 +275,5 @@
       "sha256": "ffc45471455a546a2b75a35ee902e5f5405ebd01b9bfbe3606fac34649fcea4a"
     }
   ],
-  "program_sha256": "df80a9fa5f3de4bec1485e756f6eb8b33226f7115a5a323acf117b4cefa0bce5"
+  "program_sha256": "ffc19daf163b34bf800088b3c52a4038b088f95f5911f74e438bce91bd49231a"
 }

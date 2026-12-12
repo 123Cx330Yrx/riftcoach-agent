@@ -227,7 +227,7 @@
     {
       "component_id": "app.runtime.coach_contract",
       "source": "app/runtime/coach_contract.py",
-      "sha256": "15289cdd84414081238d2858df4ed55480f3693197332a53046ecffb2aa1915f"
+      "sha256": "8578ea9767ca9b5a0f6c07b9327db743563aa39e939763feca64799343fe152c"
     },
     {
       "component_id": "app.providers.zhipu_profiles",
@@ -262,7 +262,7 @@
     {
       "component_id": "app.runtime.models",
       "source": "app/runtime/models.py",
-      "sha256": "249d3dce07000485615d108fe04ed2a7d1f16b868f18d8c398d5d8eff47d9315"
+      "sha256": "3c1718e5a3458831d57d956883d3bbadc65ad29e13e219a89e1484f4ccc01423"
     },
     {
       "component_id": "app.model_runtime",
@@ -292,7 +292,7 @@
     {
       "component_id": "app.prompt_program.resolver",
       "source": "app/prompt_program/resolver.py",
-      "sha256": "0ead8378871d1ed5be5f42c9625dd621599578a47ed1bcb113e00660286bf34d"
+      "sha256": "9466d777e42bbd2e3abef5c3a54d7d7e5e18be36bdf328b74f5d5a8260dd61b0"
     },
     {
       "component_id": "app.prompt_program.models",
@@ -310,5 +310,5 @@
       "sha256": "c40398b96be3c187976b96089a18d7967c20a51cdf84f9a46abd3d6d410a3e59"
     }
   ],
-  "program_sha256": "adcf5869aeedef30a70b82872a0741c59c427fa5f5cf1266caeb3ebde7e2b4fe"
+  "program_sha256": "a54102b21828bfea9efe15dc85970a71a5b85365abb43a1615a20caa8b33399d"
 }

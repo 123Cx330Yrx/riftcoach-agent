@@ -227,7 +227,7 @@
     {
       "component_id": "app.runtime.coach_contract",
       "source": "app/runtime/coach_contract.py",
-      "sha256": "15289cdd84414081238d2858df4ed55480f3693197332a53046ecffb2aa1915f"
+      "sha256": "8578ea9767ca9b5a0f6c07b9327db743563aa39e939763feca64799343fe152c"
     },
     {
       "component_id": "app.providers.zhipu_profiles",
@@ -262,7 +262,7 @@
     {
       "component_id": "app.runtime.models",
       "source": "app/runtime/models.py",
-      "sha256": "249d3dce07000485615d108fe04ed2a7d1f16b868f18d8c398d5d8eff47d9315"
+      "sha256": "3c1718e5a3458831d57d956883d3bbadc65ad29e13e219a89e1484f4ccc01423"
     },
     {
       "component_id": "app.model_runtime",
@@ -282,7 +282,7 @@
     {
       "component_id": "app.product.natural_duty_candidate",
       "source": "app/product/natural_duty_candidate.py",
-      "sha256": "864e33e60b7b844f38103a97990ec185f3c5b2940334fb8bcae612a4e5804323"
+      "sha256": "a1fcd83c5843d2611a01216b401dbf3cd9ed5138a31d030701a90257faad7d9d"
     },
     {
       "component_id": "scripts.review_duty_direct_patch",
@@ -347,12 +347,12 @@
     {
       "component_id": "app.runtime.sol_natural_provider",
       "source": "app/runtime/sol_natural_provider.py",
-      "sha256": "e08c8b93001c916a58dcbbb81b80cc66218899c6bbcd2288c2d05bf3665cec1f"
+      "sha256": "2fb98ccb3cec196dc835aed1ab39dafc043db9bb2c8bf8a2d178fc935c68c5e5"
     },
     {
       "component_id": "app.evaluation.sol_natural_session",
       "source": "app/evaluation/sol_natural_session.py",
-      "sha256": "15fb7d473ee41d9462d8c1cd994eb171a20e0f084ea3ab77b70e98492e7efc51"
+      "sha256": "3e74d83a750f0839704489ef109ba8ef67edd8fd640f938447bb52d6537dd629"
     },
     {
       "component_id": "app.runtime.sol_session_runtime",
@@ -432,7 +432,7 @@
     {
       "component_id": "app.product.sol_workflow",
       "source": "app/product/sol_workflow.py",
-      "sha256": "cac3c24ef693a1a84a172836f4088ae8dd313a0d6f0581d1c2fb69d6e6910f6a"
+      "sha256": "886a10a9e3b627caa77c77f4931a2537ee683a7d9073d57626125facc1652779"
     },
     {
       "component_id": "app.product.generation_request",
@@ -482,7 +482,7 @@
     {
       "component_id": "app.workers.sol_continuation",
       "source": "app/workers/sol_continuation.py",
-      "sha256": "aa1d7df17d80dbf3b1deafe0ef370b0c832594dc33d7eeb55a973ad665936684"
+      "sha256": "f412b235551d9013f62adced63e56f7f51b9d73da1810405224f30be66572632"
     },
     {
       "component_id": "app.product.zero_send_recovery",
@@ -517,12 +517,12 @@
     {
       "component_id": "app.persistence.task_continuations",
       "source": "app/persistence/task_continuations.py",
-      "sha256": "6aff04d65094da5e2723a1bf2cd03ca4b57126c2df78c73f65f8eb6403c944b6"
+      "sha256": "a41a3da69013bb3ffcdd31c91a3d4ed1279ebcad76f7eb63274a33f09685ad9d"
     },
     {
       "component_id": "app.product.generation_binding",
       "source": "app/product/generation_binding.py",
-      "sha256": "fce74c68f76430021e52f61374f183cf88c0d82bc0c9eb79566c71d36f3ab30c"
+      "sha256": "179efe965ab4293c1475a7b54831d38ee5160f73f3e0f3d4d3f9cbfbfb2fc7bf"
     },
     {
       "component_id": "app.tasks.service",
@@ -550,5 +550,5 @@
       "sha256": "c3a401f98768de45afd491e53030437a48a134a1fa8cac76b0eb6f2d8bca52dd"
     }
   ],
-  "program_sha256": "f022be830eeb72fa8ac0aba99bc19d38b02002394ef0e0164bff761c9f5e66ef"
+  "program_sha256": "9186b06d47699b034ec50597824bfb5eb3ec3a8b92dd4217b0eff906d9249008"
 }

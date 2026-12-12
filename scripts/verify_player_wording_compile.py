@@ -77,6 +77,21 @@ def compile_archive(root, *, candidate_builder=None):
     assert old.messages[1:] == new.messages[1:] and old.allowed_tools == new.allowed_tools
     assert all(new.metadata[k] == v for k,v in old.metadata.items() if k != 'context_estimated_tokens')
     candidate = compile_with(candidate_builder) if candidate_builder is not None else None
+    if candidate is not None:
+        from app.product import observed_role_worker as observed
+        observed_root = RuntimeCompositionRoot.from_directories(skills_root=observed.ASSETS/'skills',
+            prompt_programs_root=observed.ASSETS/'prompt_programs', coach_contract=observed.CONTRACT)
+        observed_job = RecentReviewRuntimeRequestCompiler(observed_root.skill_catalog,
+            coach_contract=observed.CONTRACT).compile(ConversationRecentReviewRequest(count=5, queue=420,
+                focus='overall'), player_summary=summary, deterministic_report=report,
+                run_id=root.name, memory_context_binding=binding)
+        validated = SkillExecutionBoundary(observed_root.skill_catalog).validate(observed_job.execution_request)
+        context = observed.ObservedRoleContextBuilder(coach_contract=observed.CONTRACT, compact_json=True,
+            purpose='observed').build(validated, max_context_tokens=observed_job.policy.max_context_tokens)
+        require_coach_context(context, observed.CONTRACT)
+        assert not context.omitted_section_ids
+        compiled = AgentRunCompiler(registry, request_policy=observed.CONTRACT.request_policy).compile(validated, context)
+        assert compiled == candidate
     return old, new, candidate, registry
 
 

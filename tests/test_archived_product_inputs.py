@@ -106,11 +106,12 @@ def test_existing_secret_source_never_reads_riot_or_process_environment(tmp_path
     assert not reads and source.read_names == ['llm-api']
 
 
-@pytest.mark.parametrize('profile', ['sol-dual-product-chat-v1', 'sol-dual-product-wording-v2'])
+@pytest.mark.parametrize('profile', ['sol-dual-product-chat-v1', 'sol-dual-product-wording-v2', 'sol-dual-product-observed-role-v1'])
 def test_worker_executor_compiles_complete_first_request_without_transport(archived, tmp_path, monkeypatch, profile):
-    from app.product import player_wording_worker, sol_chat_contract
+    from app.product import player_wording_worker, observed_role_worker
+    from app.tasks.continuation import contract_for_worker_profile
     from app.product.player_wording_contract import WORDING
-    contract = player_wording_worker if profile == player_wording_worker.WORKER_PROFILE else sol_chat_contract
+    contract = contract_for_worker_profile(profile)
     requests = []
     serialize = contract.request_bytes
     def capture_request(request):
@@ -123,6 +124,7 @@ def test_worker_executor_compiles_complete_first_request_without_transport(archi
     assert result['execution_profile'] == profile
     assert result['product_version'] == contract.CONTRACT.version
     assert requests
+    assert (observed_role_worker.PLAYER_COPY in requests[-1].messages[0].content) == (contract is observed_role_worker)
     assert any(WORDING in (m.content or '') for m in requests[-1].messages) == (contract is player_wording_worker)
     assert result['stop_reason'] == 'session_model_boundary'
     assert result['effects'] == dict(model_requests=0, new_source_requests=0, persisted_sql_tasks=0)

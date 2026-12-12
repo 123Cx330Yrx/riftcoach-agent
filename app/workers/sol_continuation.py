@@ -140,6 +140,9 @@ class SolContinuationExecutor:
         if self.profile in PRODUCT_WORKER_PROFILES:
             from app.product.review_purpose import task_purpose
             binding['product_task_purpose'] = task_purpose(task)
+            from app.tasks.continuation import WORKER_SOL_OBSERVED_PROFILE
+            if self.profile == WORKER_SOL_OBSERVED_PROFILE and binding['product_task_purpose'] != 'observed':
+                return TaskExecutionPause(task.run_id, 'generation_purpose_mismatch')
             binding['execution_contract'] = contract.CONTRACT.snapshot().model_dump(mode='json')
         if task.generation_binding is not None:
             binding["generation_binding"] = task.generation_binding

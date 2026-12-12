@@ -92,7 +92,7 @@ class PostgresTaskContinuations:
             self._live(record, task)
             if record.continuation_reference is None and reason not in {
                     "generation_binding_required", "generation_profile_mismatch",
-                    "generation_binding_changed", "continuation_profile_unavailable"}:
+                    "generation_binding_changed", "generation_purpose_mismatch", "continuation_profile_unavailable"}:
                 raise ContinuationError("continuation_missing")
             now = max(record.updated_at, datetime.now(timezone.utc))
             record.status = TaskStatus.RECOVERY_REQUIRED.value

@@ -19,8 +19,8 @@ def capture(profile):
 
 def verify(pin, profile):
     if pin is None:
-        from app.product.player_wording_worker import WORKER_PROFILE
-        if profile == WORKER_PROFILE:
+        from app.tasks.continuation import WORKER_SOL_OBSERVED_PROFILE, WORKER_SOL_WORDING_PROFILE
+        if profile in (WORKER_SOL_WORDING_PROFILE, WORKER_SOL_OBSERVED_PROFILE):
             raise ContinuationError('generation_binding_required')
         return
     if not isinstance(pin, dict) or pin.get('worker_profile') != profile:

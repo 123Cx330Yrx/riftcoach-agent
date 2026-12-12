@@ -2,7 +2,7 @@
 import pytest
 
 from app.api.composition import load_api_composition_settings
-from app.product import player_wording_worker as wording, sol_chat_contract as chat
+from app.product import player_wording_worker as wording, sol_chat_contract as chat, observed_role_worker as observed
 from app.product.generation_binding import capture, verify
 from app.tasks.continuation import ContinuationError
 
@@ -46,23 +46,45 @@ def test_runtime_rejects_parent_context_for_new_contract():
         require_coach_context(previous, wording.CONTRACT)
 
 
+@pytest.mark.parametrize('purpose', ['self', 'unbound'])
+def test_observed_contract_rejects_wrong_purpose_and_legacy_pin(tmp_path, purpose):
+    from tests.test_sol_product_contract import session_at
+    with pytest.raises(ValueError, match='session_worker_product_binding'):
+        session_at(tmp_path, candidate=observed, purpose=purpose)
+    with pytest.raises(ContinuationError, match='generation_binding_required'):
+        verify(None, observed.WORKER_PROFILE)
+    with pytest.raises(ContinuationError, match='generation_profile_mismatch'):
+        verify(capture(wording.WORKER_PROFILE), observed.WORKER_PROFILE)
+
+
+@pytest.mark.parametrize('candidate,purpose', [(wording, 'unbound'), (observed, 'observed')])
 @pytest.mark.parametrize('mode', ['pass', 'repair'])
-def test_actual_wording_runtime_resumes_without_repeating_generation(tmp_path, mode):
+def test_actual_wording_runtime_resumes_without_repeating_generation(tmp_path, mode, candidate, purpose):
     import json
     from app.evaluation.sol_natural_session import SessionPaused
     from app.product.player_wording_contract import WORDING
     from app.runtime.store import RuntimeTraceStore
     from tests.test_sol_product_contract import session_at, make_app, current_pins
     from tests.test_natural_duty_candidate import run
-    with session_at(tmp_path, candidate=wording, max_new_models=3) as session:
-        app, factory, _, attempts = make_app(tmp_path, session, candidate=wording, mode=mode)
+    with session_at(tmp_path, candidate=candidate, purpose=purpose, max_new_models=3) as session:
+        app, factory, _, attempts = make_app(tmp_path, session, candidate=candidate, mode=mode)
         with pytest.raises(SessionPaused, match='session_model_boundary'):
             run(app)
         assert attempts == [200]
-        for req in factory.providers['candidate'].generator.requests:
-            assert any(WORDING in m.content for m in req.messages if m.content)
-    with session_at(tmp_path, candidate=wording, pins=current_pins(tmp_path)) as session:
-        app, factory, _, attempts = make_app(tmp_path, session, candidate=wording, mode=mode)
+        generated = factory.providers['candidate'].generator.requests
+        assert len(generated) == 2
+        for req in generated:
+            sections = json.loads(req.messages[1].content)['sections']
+            notes = [s for s in sections if s['section_id'] == 'facts:role_check']
+            if candidate is observed:
+                assert observed.PLAYER_COPY in req.messages[0].content
+                note, = notes
+                assert not note['instructional'] and note['trust'] == 'deterministic_facts'
+                assert '8.81' in note['content'] and '9.01' in note['content'] and '方向相反' in note['content']
+            else:
+                assert WORDING in req.messages[0].content and not notes
+    with session_at(tmp_path, candidate=candidate, purpose=purpose, pins=current_pins(tmp_path)) as session:
+        app, factory, _, attempts = make_app(tmp_path, session, candidate=candidate, mode=mode)
         result = run(app)
         assert result.publication_status.value == 'published'
         assert factory.providers['candidate'].generator.requests == []
@@ -70,4 +92,4 @@ def test_actual_wording_runtime_resumes_without_repeating_generation(tmp_path, m
         for path in (tmp_path/'transport/candidate/review').glob('call-*/validation-context.json'):
             value = json.loads(path.read_bytes())
             inputs = chat.restore_context(value)
-            assert wording.request_bytes(wording.make_request(inputs, value['duty'], value['stage'])) == chat.request_bytes(chat.make_request(inputs, value['duty'], value['stage']))
+            assert candidate.request_bytes(candidate.make_request(inputs, value['duty'], value['stage'])) == chat.request_bytes(chat.make_request(inputs, value['duty'], value['stage']))

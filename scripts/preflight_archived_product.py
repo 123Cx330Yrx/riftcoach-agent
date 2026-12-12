@@ -28,9 +28,9 @@ class _VolatilePreflightPins:
 
 
 def preflight(inputs, *, root, secret_source, execution_profile=None):
-    from app.product import player_wording_worker, sol_chat_contract
+    from app.product import player_wording_worker, sol_chat_contract, observed_role_worker
     from app.product.generation_binding import capture
-    profiles = {module.WORKER_PROFILE: module for module in (sol_chat_contract, player_wording_worker)}
+    profiles = {module.WORKER_PROFILE: module for module in (sol_chat_contract, player_wording_worker, observed_role_worker)}
     profile = sol_chat_contract.WORKER_PROFILE if execution_profile is None else execution_profile
     if profile not in profiles:
         raise ValueError('archived_product_chat_profile_required')
@@ -85,7 +85,7 @@ def preflight(inputs, *, root, secret_source, execution_profile=None):
         request_fingerprint=compute_conversation_review_task_fingerprint(owner_id=owner,
             binding=binding, request_payload=payload, publication_mode=mode),
         publication_mode=mode, conversation_binding=binding,
-        generation_binding=capture(profile) if profile == player_wording_worker.WORKER_PROFILE else None,
+        generation_binding=capture(profile) if contract is not sol_chat_contract else None,
         execution_target=ConversationReviewExecutionTarget.model_validate_json(json.dumps(
             {k: args[k] for k in ('puuid', 'routing_region', 'game_name', 'tag_line')})),
         status=TaskStatus.RUNNING, worker_id='zero-send-preview', created_at=now, updated_at=now,
@@ -138,9 +138,9 @@ def main():
     parser.add_argument('--pins', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--flash-env-file', type=Path, required=True)
-    from app.product import player_wording_worker, sol_chat_contract
+    from app.product import player_wording_worker, sol_chat_contract, observed_role_worker
     parser.add_argument('--execution-profile', choices=(sol_chat_contract.WORKER_PROFILE,
-        player_wording_worker.WORKER_PROFILE), default=sol_chat_contract.WORKER_PROFILE)
+        player_wording_worker.WORKER_PROFILE, observed_role_worker.WORKER_PROFILE), default=sol_chat_contract.WORKER_PROFILE)
     args = parser.parse_args()
     pins = json.loads(args.pins.read_bytes())
     inputs = ArchivedProductInputs(pins['root'], **pins['sha256'])

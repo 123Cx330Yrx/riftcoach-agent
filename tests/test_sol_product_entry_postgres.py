@@ -15,6 +15,7 @@ from app.persistence.memory_context_repository import PostgresMemoryContextRepos
 from app.persistence.player_records import PlayerAliasRecord
 from app.persistence.terminal_turn_writer import PostgresTerminalTurnWriter
 from app.product import sol_contract as responses_product, sol_chat_contract as chat_product, player_wording_worker
+from app.product import observed_role_worker
 from app.tasks.models import TaskPublicationMode
 from tests.memory_candidate_postgres_support import seed_conversation
 from tests.test_evidence_product_api_postgres import migrated_product_api
@@ -24,7 +25,8 @@ from tests.test_sol_worker_continuation_postgres import continued_api, setup_wor
 
 @pytest.mark.parametrize('conversation_bound,role', [(False, RelationshipRole.OBSERVED),
     (True, RelationshipRole.OBSERVED), (True, RelationshipRole.SELF)])
-@pytest.mark.parametrize('product', [responses_product, chat_product, player_wording_worker], ids=['responses', 'chat', 'wording'])
+@pytest.mark.parametrize('product', [responses_product, chat_product, player_wording_worker, observed_role_worker],
+                         ids=['responses', 'chat', 'wording', 'observed-role'])
 def test_composed_api_binds_evidence_and_observed_conversation(
     continued_api, tmp_path, monkeypatch, conversation_bound, role, product,
 ):
@@ -40,7 +42,7 @@ def test_composed_api_binds_evidence_and_observed_conversation(
     env = dict(DATABASE_URL=os.environ['RIFTCOACH_TEST_DATABASE_URL'],
         RIFTCOACH_API_PROFILE='test', RIFTCOACH_LOCAL_OWNER_ID='owner-1',
         RIFTCOACH_RUNS_ROOT=str(tmp_path), RIFTCOACH_TASK_PUBLICATION_MODE='evidence_bound_v1')
-    if product is player_wording_worker:
+    if product in (player_wording_worker, observed_role_worker):
         env['RIFTCOACH_TASK_GENERATION_PROFILE'] = product.WORKER_PROFILE
     def client(owner):
         return TestClient(create_composed_app(environment=env,
@@ -60,7 +62,7 @@ def test_composed_api_binds_evidence_and_observed_conversation(
         task, run = UUID(response.json()['task_id']), response.json()['run_id']
         stored = repo.get_by_task_id(owner_id='owner-1', task_id=task)
         assert stored.publication_mode is TaskPublicationMode.EVIDENCE_BOUND_V1
-        if product is player_wording_worker:
+        if product in (player_wording_worker, observed_role_worker):
             from app.product.generation_binding import capture
             assert stored.generation_binding == capture(product.WORKER_PROFILE)
             assert owner.post(path, headers={'Idempotency-Key': 'forged-generation'},
@@ -68,11 +70,18 @@ def test_composed_api_binds_evidence_and_observed_conversation(
         if conversation_bound:
             assert stored.conversation_binding.relationship_role is role
             assert other.post(path, headers={'Idempotency-Key': 'foreign'}, json=payload).status_code == 404
-        make, summary, _, requests = setup_worker(tmp_path, monkeypatch, repo,
+        make, summary, factories, requests = setup_worker(tmp_path, monkeypatch, repo,
             contract=product, profile=product.WORKER_PROFILE,
             memory_repository=PostgresMemoryContextRepository(factory),
             terminal_turn_writer=PostgresTerminalTurnWriter(factory, runs_root=tmp_path))
         worker, route = make()
+        if product is observed_role_worker and (not conversation_bound or role is not RelationshipRole.OBSERVED):
+            assert worker.run_once().status.value == 'paused'
+            paused = repo.get_by_task_id(owner_id='owner-1', task_id=task)
+            assert paused.recovery_reason == 'generation_purpose_mismatch'
+            assert summary.reads == 0 and not factories and not requests
+            assert worker.run_once().status.value == 'idle'
+            return
         if conversation_bound:
             route.candidate.max_new_models = 3
             assert worker.run_once().status.value == 'paused'
@@ -93,6 +102,13 @@ def test_composed_api_binds_evidence_and_observed_conversation(
         private = tmp_path / run / '.continuation'
         guard = json.loads((private/'session/guard.json').read_bytes())
         assert guard['binding']['product_task_purpose'] == expected_purpose
+        if product is observed_role_worker:
+            assert guard['binding']['generation_binding'] == stored.generation_binding
+            assert guard['binding']['execution_contract']['version'] == '1.7.12'
+            assert [len(f.providers[run].generator.requests) for f in factories] == [2, 0]
+            for req in factories[0].providers[run].generator.requests:
+                assert observed_role_worker.PLAYER_COPY in req.messages[0].content
+                assert '方向相反' in req.messages[1].content
         for path in (private/'session/operations').glob('*-intent.json'):
             value = json.loads(path.read_bytes())
             if value['kind'] != 'model':
