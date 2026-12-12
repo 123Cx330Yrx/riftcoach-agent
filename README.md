@@ -164,7 +164,20 @@ py -3.11 -m venv .venv
 python -m pip install -e ".[dev]"
 ```
 
-### 路线 A：零 API Key · 30 秒验证全套引擎与门禁
+### 路线 A：零 API Key · 用两场示例对局跑通本地复盘
+
+在仓库根目录运行。这里使用随仓库提供的样例和模拟模型，保留真实的本地检索、状态机和文件发布流程。终端的 `Final report` 是本地报告路径，`published` 表示本地发布成功。
+
+```powershell
+python -m scripts.run_review_harness `
+  --summary examples/fixtures/player_summary_demo.json `
+  --deterministic-report examples/fixtures/deterministic_report_demo.md `
+  --dry-run
+```
+
+产品开发进度见[当前状态](docs/project_execution_state.md)。本地 CLI 演示不覆盖在线档案绑定、真实模型质量或浏览器交付。服务端和 Worker 的运行说明见[开发手册](DEVELOPMENT.md)。
+
+### 可选：运行项目检查
 
 无需任何 Riot Key 或大模型 Key，即可验证离线单测、独立 RAG 保留集与治理门禁：
 
@@ -190,15 +203,16 @@ python scripts\check_project_governance.py
 
 ```powershell
 # 第 1 步：拉取最近 10 场外服单双排（queue=420）与时间线，计算确定性指标汇总
-python scripts\build_player_summary.py --riot-id "<GAME_NAME>#<TAG_LINE>" --count 10 --queue 420
+python -m scripts.build_player_summary --riot-id "<GAME_NAME>#<TAG_LINE>" --count 10 --queue 420 --output data/cache/recent.json
 
 # 第 2 步：生成纯确定性统计报告（不调用大模型，100% 数值保真）
-python scripts\generate_markdown_report.py --input data\cache\player_summary_<GAME_NAME>_<TAG_LINE>.json
+python -m scripts.generate_markdown_report --input data/cache/recent.json --output data/cache/recent.md
 
-# 第 3 步：运行 ReviewHarness 单入口闭环（先加 --dry-run 免费验通，去掉 --dry-run 跑真实 GLM 评测+受限修订+发布）
-python scripts\run_review_harness.py `
-  --summary data\cache\player_summary_<GAME_NAME>_<TAG_LINE>.json `
-  --deterministic-report reports\riftcoach_report_<GAME_NAME>_<TAG_LINE>.md `
+# 第 3 步：默认模拟模型。仅在已配置模型并准备消耗额度时移除 --dry-run。
+python -m scripts.run_review_harness `
+  --dry-run `
+  --summary data/cache/recent.json `
+  --deterministic-report data/cache/recent.md `
   --publish-score-threshold 85 `
   --max-revisions 1
 ```

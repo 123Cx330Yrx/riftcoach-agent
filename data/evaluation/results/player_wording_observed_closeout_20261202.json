@@ -1,0 +1,242 @@
+{
+  "report_sha256": "3850de6b9db5523b2e4be95a1602aa28e6937168c20d3ad0e791aa5825f26c04",
+  "report_bytes": 4088,
+  "api_exact": true,
+  "reviews": {
+    "facts-initial": {
+      "score": 95,
+      "verdict": "needs_revision",
+      "report_sha256": "1babc64adec373b736978dc478bf4e2505e9c098a4fc748b5e12c5e89516c22b",
+      "issues": 2
+    },
+    "completion-initial": {
+      "score": 100,
+      "verdict": "pass",
+      "report_sha256": "1babc64adec373b736978dc478bf4e2505e9c098a4fc748b5e12c5e89516c22b",
+      "issues": 0
+    },
+    "facts-fresh": {
+      "score": 100,
+      "verdict": "pass",
+      "report_sha256": "3850de6b9db5523b2e4be95a1602aa28e6937168c20d3ad0e791aa5825f26c04",
+      "issues": 0
+    },
+    "completion-fresh": {
+      "score": 100,
+      "verdict": "pass",
+      "report_sha256": "3850de6b9db5523b2e4be95a1602aa28e6937168c20d3ad0e791aa5825f26c04",
+      "issues": 0
+    }
+  },
+  "parent_files_unchanged": 221,
+  "kind": "wording-1.7.11-single-observed-task-closeout",
+  "execution_head": "bfd3bd960e6eefa9687fedf30dfa131fd6bdb19a",
+  "execution_ci": 46791595333,
+  "task": {
+    "schema_version": "2.0",
+    "task_id": "76d63475-e852-48ac-975c-ac28d1aa9797",
+    "run_id": "review_7166440e2cda49e7b9bd3afcbabe1a14",
+    "status": "succeeded",
+    "created_at": "2026-12-02T03:52:47.589445Z",
+    "updated_at": "2026-12-02T04:00:12.706339Z",
+    "claimed_at": "2026-12-02T03:59:46.107665Z",
+    "finished_at": "2026-12-02T04:00:12.706339Z",
+    "terminal_reason": "quality_gate_passed",
+    "publication_status": "published",
+    "report_available": true
+  },
+  "session_accounting": {
+    "scope": "cumulative_session",
+    "requests_reserved": 6,
+    "requests_observed": 6,
+    "known_tokens": 92607,
+    "unknown_token_reservation": 0,
+    "retries": 0,
+    "unresolved_intents": 0
+  },
+  "sql": {
+    "counts": {
+      "review_tasks": 1,
+      "conversations": 1,
+      "conversation_messages": 1,
+      "evidence_bundle_snapshots": 1,
+      "training_plans": 0,
+      "training_progress_events": 0,
+      "player_link_tasks": 0
+    },
+    "active_seconds": 204.39100000000326
+  },
+  "ui": {
+    "status": "passed",
+    "results": [
+      {
+        "width": 1440,
+        "report_sha256": "3850de6b9db5523b2e4be95a1602aa28e6937168c20d3ad0e791aa5825f26c04",
+        "lines_checked": 26,
+        "cells_checked": 24,
+        "widths": {
+          "client": 1440,
+          "scroll": 1440
+        }
+      },
+      {
+        "width": 320,
+        "report_sha256": "3850de6b9db5523b2e4be95a1602aa28e6937168c20d3ad0e791aa5825f26c04",
+        "lines_checked": 26,
+        "cells_checked": 24,
+        "widths": {
+          "client": 320,
+          "scroll": 320
+        }
+      }
+    ]
+  },
+  "new_match_fetches": 0,
+  "riot_key_reads": 0,
+  "production_admitted": false,
+  "stage": "Stage8E",
+  "product_acceptance": "P3_not_accepted",
+  "natural_player_tone": "not_accepted",
+  "repair": "one deterministic application; two factual edits; dual fresh passed",
+  "driver_pre_resume_failure": "SQL status assertion corrected before resume/transport; zero paid retry",
+  "ui_scope": "Actual report/usage/Evidence APIs; archive profile and latest-task discovery projected for local read-only inspection. Not live Riot binding acceptance.",
+  "next_action": "Offline inspect actual generation prompts and improve player-facing expression; preserve source/facts/citations and request budget; do not reopen this task or buy another generation with unused allowance.",
+  "issued_request_checks": [
+    {
+      "path": "sql-wording-20261202\\step-02\\request-01.json",
+      "role": "generation",
+      "input_token_ceiling": 32948,
+      "serialized_bytes": 30802,
+      "sha256": "ddfb396dd28e609cc472a211842ba8f7edb620a7067c3b365b8a936520c9e40d",
+      "max_output": 16384,
+      "timeout": 300.0,
+      "accounting": {
+        "scope": "cumulative_session",
+        "requests_reserved": 0,
+        "requests_observed": 0,
+        "known_tokens": 0,
+        "unknown_token_reservation": 0,
+        "retries": 0,
+        "unresolved_intents": 0
+      },
+      "active_seconds": 1.0630000000019209,
+      "will_send": true
+    },
+    {
+      "path": "sql-wording-20261202\\step-03\\request-01.json",
+      "role": "generation",
+      "input_token_ceiling": 47268,
+      "serialized_bytes": 45115,
+      "sha256": "40e2f0054d438fcc1337ca2c2daee2fc28c52a3f70bc3e052ef002eb5a1ea3ef",
+      "max_output": 16384,
+      "timeout": 300.0,
+      "accounting": {
+        "scope": "cumulative_session",
+        "requests_reserved": 1,
+        "requests_observed": 1,
+        "known_tokens": 8669,
+        "unknown_token_reservation": 0,
+        "retries": 0,
+        "unresolved_intents": 0
+      },
+      "active_seconds": 26.14100000000326,
+      "will_send": true
+    },
+    {
+      "path": "sql-wording-20261202\\step-04\\request-01.json",
+      "role": "review",
+      "input_token_ceiling": 62258,
+      "serialized_bytes": 112915,
+      "sha256": "bae3e65f76412f66bc1458941508ad139a9717c71ffcdbece4377ec03ce9eaa4",
+      "max_output": 16384,
+      "timeout": 300.0,
+      "accounting": {
+        "scope": "cumulative_session",
+        "requests_reserved": 2,
+        "requests_observed": 2,
+        "known_tokens": 22499,
+        "unknown_token_reservation": 0,
+        "retries": 0,
+        "unresolved_intents": 0
+      },
+      "active_seconds": 86.51599999999598,
+      "will_send": true
+    },
+    {
+      "path": "sql-wording-20261202\\step-05\\request-01.json",
+      "role": "review",
+      "input_token_ceiling": 57862,
+      "serialized_bytes": 107246,
+      "sha256": "bd407fc9351aa51effd490119bd407fa73710b8ccc90f122f41a208d904d71d3",
+      "max_output": 16384,
+      "timeout": 300.0,
+      "accounting": {
+        "scope": "cumulative_session",
+        "requests_reserved": 3,
+        "requests_observed": 3,
+        "known_tokens": 42990,
+        "unknown_token_reservation": 0,
+        "retries": 0,
+        "unresolved_intents": 0
+      },
+      "active_seconds": 129.375,
+      "will_send": true
+    },
+    {
+      "path": "sql-wording-20261202\\step-06\\request-01.json",
+      "role": "review",
+      "input_token_ceiling": 56358,
+      "serialized_bytes": 108225,
+      "sha256": "19c2e70c093b93f1a4dea0eb8111b74d659a2f239b21ca945e8df4e793633d83",
+      "max_output": 16384,
+      "timeout": 300.0,
+      "accounting": {
+        "scope": "cumulative_session",
+        "requests_reserved": 4,
+        "requests_observed": 4,
+        "known_tokens": 60429,
+        "unknown_token_reservation": 0,
+        "retries": 0,
+        "unresolved_intents": 0
+      },
+      "active_seconds": 154.59399999999732,
+      "will_send": true
+    },
+    {
+      "path": "sql-wording-20261202\\step-07\\request-01.json",
+      "role": "review",
+      "input_token_ceiling": 51962,
+      "serialized_bytes": 102556,
+      "sha256": "3d63e0c64795d3c489364bfd0058ca0e0693f3301b0f091ab70f95a0d88d3907",
+      "max_output": 16384,
+      "timeout": 300.0,
+      "accounting": {
+        "scope": "cumulative_session",
+        "requests_reserved": 5,
+        "requests_observed": 5,
+        "known_tokens": 77439,
+        "unknown_token_reservation": 0,
+        "retries": 0,
+        "unresolved_intents": 0
+      },
+      "active_seconds": 184.48500000000058,
+      "will_send": true
+    }
+  ],
+  "comparison_baseline_sha256": "0eb3aef62d8349368f715f28790a2ef4345aae44c1fb57f22cc1e89ad3795165",
+  "evidence_projection_counts": {
+    "claims": 1,
+    "matches": 5,
+    "joins": 5,
+    "conflicts": 0,
+    "gaps": 15
+  },
+  "human_review": {
+    "facts": "All stated numeric observations checked against five-game summary; the two identified initial defects are repaired. Mixed-role comparisons remain qualified and are not causal evidence.",
+    "names": "Names are identifiable standard names. Absence of nicknames is not a factual failure or a requirement to force aliases.",
+    "purpose": "Observed subject preserved; personal training targets not invented.",
+    "tone": "Not accepted: selected_sample, zh_CN, source filenames, formal repeated disclaimers and dense opening remain. Short wording-only instruction is insufficient on this sample; no general causal claim from one run.",
+    "usefulness": "Concrete death times and role-grouping questions present. Broad resource-allocation hypotheses still need replay evidence.",
+    "comparison": "Old data_dragon/degraded codes removed from report, but new selected_sample and filenames remain; no blanket naturalness improvement claimed."
+  }
+}

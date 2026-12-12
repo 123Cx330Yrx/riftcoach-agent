@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-02T03:10:58.245295+00:00",
+  "kind": "explicit_user_approval",
+  "approval_text": "\u6388\u6743",
+  "authorization_state": "approved_for_one_bounded_task_pending_sql_preflight",
+  "execution_head": "bfd3bd960e6eefa9687fedf30dfa131fd6bdb19a",
+  "plan": "docs/plans/2026-12-02-player-wording-acceptance.md",
+  "plan_sha256": "e1a50ce287f912bf4c2ce09a9670c3ab9ec8df37ec3c9e9b2d3f83570cd4d494",
+  "scope": {
+    "profile": "sol-dual-product-wording-v2",
+    "version": "1.7.11",
+    "task_count": 1,
+    "purpose": "observed",
+    "source_scope": "read-only archived ShowMaker five games",
+    "max_requests": 8,
+    "max_tokens": 401920,
+    "max_active_seconds": 900,
+    "max_input_tokens": 64000,
+    "max_output_tokens": 16384,
+    "request_timeout_seconds": 300,
+    "automatic_retry": false,
+    "new_match_source": false,
+    "riot_key": false,
+    "existing_model_credentials": true,
+    "repair": "at most one deterministic repair and same-report dual fresh"
+  },
+  "effects_at_approval": {
+    "model_requests": 0,
+    "sql_tasks_created": 0
+  }
+}
